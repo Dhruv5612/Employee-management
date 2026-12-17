@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
   Users,
   Building2,
   ShieldCheck,
@@ -200,11 +199,6 @@ export default function HomePage() {
       <section className="landing-hero">
         <div className="landing-container">
           <MotionReveal variant="pop">
-            <div className="landing-badge" id="hero-badge">
-              <Sparkles size={15} aria-hidden="true" />
-              <span>Gen-Z Spatial Workforce Suite &bull; v2.4</span>
-            </div>
-
             <h1 className="landing-hero-title">
               Modern Employee Management, Built for <span>High-Velocity</span> Teams
             </h1>
