@@ -7,9 +7,67 @@ export default function WebsiteNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
+  const isHomeRoute = location.pathname === '/' || location.pathname === '/home';
+  const isFeaturesActive = isHomeRoute && location.hash === '#features';
+  const isHomeActive = isHomeRoute && !isFeaturesActive;
+
   useEffect(() => {
     setIsMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
+
+  const handleHomeClick = () => {
+    setIsMobileMenuOpen(false);
+    if (isHomeRoute) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleFeaturesClick = (e) => {
+    setIsMobileMenuOpen(false);
+    if (isHomeRoute) {
+      const target = document.getElementById('features');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
+  const renderNavLinks = (isMobile = false) => (
+    <>
+      <Link
+        to="/"
+        className={`website-nav-link ${isHomeActive ? 'active' : ''}`}
+        id={isMobile ? undefined : 'nav-link-home'}
+        onClick={handleHomeClick}
+      >
+        Home
+      </Link>
+      <Link
+        to="/#features"
+        className={`website-nav-link ${isFeaturesActive ? 'active' : ''}`}
+        id={isMobile ? undefined : 'nav-link-features'}
+        onClick={handleFeaturesClick}
+      >
+        Features
+      </Link>
+      <NavLink
+        to="/about"
+        className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
+        id={isMobile ? undefined : 'nav-link-about'}
+        onClick={() => setIsMobileMenuOpen(false)}
+      >
+        About Us
+      </NavLink>
+      <NavLink
+        to="/contact"
+        className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
+        id={isMobile ? undefined : 'nav-link-contact'}
+        onClick={() => setIsMobileMenuOpen(false)}
+      >
+        Contact Us
+      </NavLink>
+    </>
+  );
 
   return (
     <header className="website-header">
@@ -27,41 +85,7 @@ export default function WebsiteNavbar() {
 
         {/* Desktop Floating Pill Navigation */}
         <nav aria-label="Main navigation">
-          <ul className="website-nav-links">
-            <li>
-              <NavLink
-                to="/"
-                end
-                className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
-                id="nav-link-home"
-              >
-                Home
-              </NavLink>
-            </li>
-            <li>
-              <a href="/#features" className="website-nav-link" id="nav-link-features">
-                Features
-              </a>
-            </li>
-            <li>
-              <NavLink
-                to="/about"
-                className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
-                id="nav-link-about"
-              >
-                About Us
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/contact"
-                className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
-                id="nav-link-contact"
-              >
-                Contact Us
-              </NavLink>
-            </li>
-          </ul>
+          <div className="website-nav-links">{renderNavLinks(false)}</div>
         </nav>
 
         {/* Action Buttons + Theme Switcher */}
@@ -110,35 +134,7 @@ export default function WebsiteNavbar() {
             <ThemeToggle />
           </div>
 
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Home
-          </NavLink>
-          <a
-            href="/#features"
-            className="website-nav-link"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Features
-          </a>
-          <NavLink
-            to="/about"
-            className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            About Us
-          </NavLink>
-          <NavLink
-            to="/contact"
-            className={({ isActive }) => `website-nav-link ${isActive ? 'active' : ''}`}
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Contact Us
-          </NavLink>
+          {renderNavLinks(true)}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '0.5rem' }}>
             <Link

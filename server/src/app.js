@@ -50,36 +50,55 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Strict CORS allowlist (never reflect arbitrary origins in production)
+// Strict CORS allowlist (same-origin + explicit env origins; never reflect arbitrary origins)
 const configuredOrigins = [
   process.env.CLIENT_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
   ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : []),
 ]
   .map((o) => (o || '').trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow same-origin / server-to-server requests with no Origin header
-      if (!origin) {
-        return callback(null, true);
-      }
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const baseOptions = {
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    };
 
-      const normalized = origin.replace(/\/+$/, '');
-      if (configuredOrigins.includes(normalized)) {
-        return callback(null, true);
-      }
+    // Allow requests without an Origin header (curl, server-to-server, mobile)
+    if (!origin) {
+      return callback(null, { ...baseOptions, origin: true });
+    }
 
-      if (!isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) {
-        return callback(null, true);
-      }
+    const normalized = origin.replace(/\/+$/, '');
+    const candidateHosts = [req.headers['x-forwarded-host'], req.headers.host]
+      .filter(Boolean)
+      .flatMap((h) => String(h).split(','))
+      .map((h) => h.trim().replace(/:443$/, ''))
+      .filter(Boolean);
 
-      return callback(new Error('CORS policy: Origin not allowed'), false);
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    // Always allow same-origin requests (e.g. Vercel frontend + /api/v1 on the same domain)
+    if (
+      candidateHosts.some(
+        (host) => normalized === `https://${host}` || (!isProd && normalized === `http://${host}`)
+      )
+    ) {
+      return callback(null, { ...baseOptions, origin: true });
+    }
+
+    if (configuredOrigins.includes(normalized)) {
+      return callback(null, { ...baseOptions, origin: true });
+    }
+
+    if (!isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) {
+      return callback(null, { ...baseOptions, origin: true });
+    }
+
+    return callback(new Error('CORS policy: Origin not allowed'));
   })
 );
 
