@@ -23,8 +23,8 @@ import { isDemoMode, setDemoMode } from '../../../services/apiClient.js';
 
 export default function LoginPage() {
   const [step, setStep] = useState('CREDENTIALS');
-  const [email, setEmail] = useState('dhruvkamariya1@gmail.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const [otp, setOtp] = useState('');
@@ -199,7 +199,7 @@ export default function LoginPage() {
       showcaseDesc="Sign in using your workspace email and 2FA verification, or toggle Demo Mode to explore locally."
     >
       {step === 'CREDENTIALS' && (
-        <form onSubmit={handleAuthenticate} noValidate>
+        <form onSubmit={handleAuthenticate} autoComplete="off" noValidate>
           <Input
             label="Work Email"
             name="email"
@@ -209,7 +209,8 @@ export default function LoginPage() {
               setEmail(e.target.value);
               if (errors.email) setErrors((prev) => ({ ...prev, email: null }));
             }}
-            placeholder="dhruvkamariya1@gmail.com"
+            placeholder="you@company.com"
+            autoComplete="off"
             icon={Mail}
             error={errors.email}
             required
@@ -226,6 +227,7 @@ export default function LoginPage() {
                 if (errors.password) setErrors((prev) => ({ ...prev, password: null }));
               }}
               placeholder="Min 8 chars, letter, number, symbol"
+              autoComplete="new-password"
               icon={Lock}
               error={errors.password}
               endAdornment={
