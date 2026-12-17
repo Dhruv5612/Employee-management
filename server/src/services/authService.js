@@ -6,27 +6,31 @@ import { OTP } from '../models/OTP.js';
 import { emailService } from './emailService.js';
 import { ApiError } from '../utils/ApiError.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { getJwtSecret } from '../middleware/authenticate.js';
 
 export class AuthService {
   static formatOtpResponse({ email, otp, sendResult, deliveredMessage, extraFields = {} }) {
     const delivered = !!sendResult?.delivered;
     const simulated = !delivered;
+    const isProd = process.env.NODE_ENV === 'production';
 
     return {
       ...extraFields,
       email,
       delivered,
       simulated,
-      skippedReason: sendResult?.skippedReason,
+      ...(isProd ? {} : { skippedReason: sendResult?.skippedReason }),
       message: delivered
         ? deliveredMessage
-        : `Demo / safe verification code generated for ${email} (outbound email skipped to avoid bounces).`,
-      devOtp: simulated ? otp : undefined,
+        : isProd
+          ? `Verification instructions processed for ${email}.`
+          : `Demo / safe verification code generated for ${email} (outbound email skipped to avoid bounces).`,
+      ...(!isProd && simulated ? { devOtp: otp } : {}),
     };
   }
 
   static generateToken(user) {
-    const secret = process.env.JWT_ACCESS_SECRET || 'super_secure_jwt_secret_key_emp_mgmt_2026_xyz';
+    const secret = getJwtSecret();
     const expiresIn = process.env.JWT_ACCESS_EXPIRES_IN || '7d';
 
     return jwt.sign(
@@ -247,24 +251,6 @@ export class AuthService {
     }).sort({ createdAt: -1 });
 
     if (!record || record.otp !== code) {
-      // If code was already consumed or record is deleted because registration completed:
-      const existingUser = await User.findOne({ email: normalizedEmail });
-      if (existingUser) {
-        const token = this.generateToken(existingUser);
-        return {
-          token,
-          user: {
-            id: existingUser._id,
-            name: existingUser.name,
-            email: existingUser.email,
-            phone: existingUser.phone,
-            role: existingUser.role,
-            isEmailVerified: existingUser.isEmailVerified,
-            preferences: existingUser.preferences,
-          },
-        };
-      }
-
       throw ApiError.badRequest('Invalid or expired verification code. Please request a new code.');
     }
 
@@ -389,12 +375,14 @@ export class AuthService {
     const verificationToken = crypto.randomBytes(24).toString('hex');
     const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
+    const safeRole = ['HR', 'Viewer'].includes(role) ? role : 'Viewer';
+
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       passwordHash,
       phone: phone.trim(),
-      role,
+      role: safeRole,
       isEmailVerified: true, // auto-verified for seamless dev/evaluation
       emailVerificationToken: verificationToken,
       emailVerificationExpires: verificationExpires,
@@ -463,17 +451,20 @@ export class AuthService {
 
     const delivered = !!sendResult.delivered;
     const simulated = !delivered;
+    const isProd = process.env.NODE_ENV === 'production';
 
     return {
       success: true,
       delivered,
       simulated,
-      skippedReason: sendResult.skippedReason,
+      ...(isProd ? {} : { skippedReason: sendResult.skippedReason }),
       email: normalizedEmail,
       message: delivered
         ? `A password reset link has been dispatched to your email (${normalizedEmail}). Please check your inbox.`
-        : `Safe / demo recovery link generated for ${normalizedEmail} (outbound email skipped to avoid bounces).`,
-      ...(simulated || process.env.NODE_ENV === 'development'
+        : isProd
+          ? `If an account exists with that email (${normalizedEmail}), a password reset link has been dispatched.`
+          : `Safe / demo recovery link generated for ${normalizedEmail} (outbound email skipped to avoid bounces).`,
+      ...(!isProd && (simulated || process.env.NODE_ENV === 'development')
         ? {
             resetToken,
             resetUrl: `/reset-password/${resetToken}`,

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '../../../hooks/useToast.js';
 import { Tilt3DCard, MotionReveal } from '../../../components/common/Motion3D.jsx';
+import BotProtectionField from '../../../components/common/BotProtectionField.jsx';
 
 export default function ContactUsPage() {
   const [formData, setFormData] = useState({
@@ -24,7 +25,9 @@ export default function ContactUsPage() {
     topic: 'General Inquiry',
     message: '',
     consent: false,
+    website: '',
   });
+  const [captchaToken, setCaptchaToken] = useState('');
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,6 +65,7 @@ export default function ContactUsPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (formData.website) return;
     if (!validate()) {
       toastError('Please correct the errors in the form.');
       return;
@@ -403,6 +407,12 @@ export default function ContactUsPage() {
                         </span>
                       )}
                     </div>
+
+                    <BotProtectionField
+                      honeypotValue={formData.website}
+                      onHoneypotChange={handleChange}
+                      onCaptchaToken={setCaptchaToken}
+                    />
 
                     <button
                       type="submit"

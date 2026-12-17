@@ -2,6 +2,17 @@ import jwt from 'jsonwebtoken';
 import { ApiError } from '../utils/ApiError.js';
 import { User } from '../models/User.js';
 
+export function getJwtSecret() {
+  const secret = (process.env.JWT_ACCESS_SECRET || '').trim();
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('JWT_ACCESS_SECRET environment variable must be configured in production');
+    }
+    return 'dev_only_jwt_secret_emp_mgmt_2026';
+  }
+  return secret;
+}
+
 export async function authenticate(req, res, next) {
   try {
     let token = null;
@@ -16,8 +27,7 @@ export async function authenticate(req, res, next) {
       return next(ApiError.unauthorized('Authentication token is missing'));
     }
 
-    const secret = process.env.JWT_ACCESS_SECRET || 'super_secure_jwt_secret_key_emp_mgmt_2026_xyz';
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, getJwtSecret());
 
     const user = await User.findById(decoded.id);
     if (!user || !user.isActive) {

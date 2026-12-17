@@ -28,7 +28,7 @@ export const signupSchema = z.object({
     .email('Please enter a valid email address'),
   password: passwordCriteriaSchema,
   phone: z.string().optional().default(''),
-  role: z.enum(['Admin', 'HR', 'Viewer']).optional().default('Viewer'),
+  role: z.enum(['HR', 'Viewer']).optional().default('Viewer'),
 });
 
 export const forgotPasswordSchema = z.object({

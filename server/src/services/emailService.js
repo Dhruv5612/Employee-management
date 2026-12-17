@@ -15,6 +15,15 @@ const RESERVED_DEMO_DOMAINS = new Set([
 
 const RESERVED_TLD_SUFFIXES = ['.test', '.invalid', '.local', '.localhost', '.example'];
 
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 class EmailService {
   constructor() {
     // Dynamic transporter lookup
@@ -104,6 +113,8 @@ class EmailService {
       lowerPurpose.includes('signup') ||
       lowerPurpose.includes('register') ||
       lowerPurpose.includes('registrat');
+    const safeName = escapeHtml(name);
+    const safePurpose = escapeHtml(purpose);
     const title = isSignup ? 'Verify Your Work Email' : 'Sign In Approval Code';
     const subtitle = isSignup
       ? 'Use this one-time code to complete your Employee Management registration.'
@@ -136,7 +147,7 @@ class EmailService {
             <div style="font-size: 13px; opacity: 0.9; margin-top: 4px;">${title}</div>
           </div>
           <div class="content">
-            <div class="greeting">Hello ${name},</div>
+            <div class="greeting">Hello ${safeName},</div>
             <div class="message">${subtitle}</div>
             
             <div class="otp-box">
@@ -145,7 +156,7 @@ class EmailService {
             </div>
 
             <div class="security-note">
-              <strong>Security Alert:</strong> If you did not initiate this ${purpose} request, please ignore this email or notify your system administrator.
+              <strong>Security Alert:</strong> If you did not initiate this ${safePurpose} request, please ignore this email or notify your system administrator.
             </div>
           </div>
           <div class="footer">
@@ -159,11 +170,13 @@ class EmailService {
       </html>
     `;
 
-    console.log(`=======================================================`);
-    console.log(`📧 [EmailService] Gmail Approval OTP for ${to}`);
-    console.log(`🔑 Purpose: ${purpose.toUpperCase()}`);
-    console.log(`✨ OTP CODE: ${otp}`);
-    console.log(`=======================================================`);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`=======================================================`);
+      console.log(`📧 [EmailService] Gmail Approval OTP for ${to}`);
+      console.log(`🔑 Purpose: ${purpose.toUpperCase()}`);
+      console.log(`✨ OTP CODE: ${otp}`);
+      console.log(`=======================================================`);
+    }
 
     const dispatch = await this.dispatchEmail({
       to,
@@ -200,9 +213,9 @@ class EmailService {
       const sender = (process.env.GMAIL_USER || process.env.EMAIL_USER || '').trim();
       const headers = unsubscribeUrl
         ? {
-            'List-Unsubscribe': `<${unsubscribeUrl}>`,
-            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-          }
+          'List-Unsubscribe': `<${unsubscribeUrl}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        }
         : undefined;
       const info = await transporter.sendMail({
         from: `"Employee Management" <${sender}>`,
@@ -228,6 +241,7 @@ class EmailService {
 
   async sendPasswordResetEmail({ to, name = 'User', resetUrl, token }) {
     const unsubscribeUrl = this.getUnsubscribeUrl(to);
+    const safeName = escapeHtml(name);
     const htmlContent = `
       <!DOCTYPE html>
       <html>
@@ -255,7 +269,7 @@ class EmailService {
             <div style="font-size: 13px; opacity: 0.9; margin-top: 4px;">Password Recovery Service</div>
           </div>
           <div class="content">
-            <div class="greeting">Hello ${name},</div>
+            <div class="greeting">Hello ${safeName},</div>
             <div class="message">
               We received a request to change the password for your workspace account. Click the button below to set a new password:
             </div>
@@ -286,11 +300,13 @@ class EmailService {
       </html>
     `;
 
-    console.log(`=======================================================`);
-    console.log(`📧 [EmailService] Password Reset Email for ${to}`);
-    console.log(`🔗 Reset URL: ${resetUrl}`);
-    console.log(`🔑 Token: ${token}`);
-    console.log(`=======================================================`);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`=======================================================`);
+      console.log(`📧 [EmailService] Password Reset Email for ${to}`);
+      console.log(`🔗 Reset URL: ${resetUrl}`);
+      console.log(`🔑 Token: ${token}`);
+      console.log(`=======================================================`);
+    }
 
     const dispatch = await this.dispatchEmail({
       to,

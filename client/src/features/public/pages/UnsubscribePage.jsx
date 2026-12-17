@@ -4,10 +4,13 @@ import { MailX, CheckCircle2 } from 'lucide-react';
 import LegalPageLayout from '../components/LegalPageLayout.jsx';
 import apiClient from '../../../services/apiClient.js';
 import { useToast } from '../../../hooks/useToast.js';
+import BotProtectionField from '../../../components/common/BotProtectionField.jsx';
 
 export default function UnsubscribePage() {
   const [searchParams] = useSearchParams();
   const [email, setEmail] = useState(searchParams.get('email') || '');
+  const [website, setWebsite] = useState('');
+  const [captchaToken, setCaptchaToken] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const { success, error: toastError } = useToast();
@@ -29,7 +32,7 @@ export default function UnsubscribePage() {
 
     setIsSubmitting(true);
     try {
-      await apiClient.post('/auth/unsubscribe', { email: trimmed });
+      await apiClient.post('/auth/unsubscribe', { email: trimmed, website, captchaToken });
       setDone(true);
       success('You have been unsubscribed from non-essential email notifications.');
     } catch {
@@ -89,6 +92,12 @@ export default function UnsubscribePage() {
               className="ws-input"
             />
           </div>
+
+          <BotProtectionField
+            honeypotValue={website}
+            onHoneypotChange={(e) => setWebsite(e.target.value)}
+            onCaptchaToken={setCaptchaToken}
+          />
 
           <div>
             <button

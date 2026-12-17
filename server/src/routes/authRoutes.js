@@ -36,33 +36,41 @@ import {
 } from '../validators/authValidator.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
+import { createRateLimiter } from '../middleware/rateLimiter.js';
+import { verifyPublicBotProtection } from '../middleware/botProtection.js';
 
 const router = Router();
 
-// Public auth routes
+const authRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: 'Too many authentication attempts. Please wait 15 minutes and try again.',
+});
+
+// Public auth routes (rate-limited)
 // Option 1: Password Login
-router.post('/login', validateRequest(loginSchema), login);
-router.post('/signin', validateRequest(loginSchema), login); // alias
+router.post('/login', authRateLimiter, validateRequest(loginSchema), login);
+router.post('/signin', authRateLimiter, validateRequest(loginSchema), login); // alias
 
 // Option 2: Gmail OTP Login (Passwordless)
-router.post('/login/request-otp', validateRequest(requestOtpSchema), requestLoginOtp);
-router.post('/login/verify-otp', validateRequest(verifyOtpSchema), verifyLoginOtp);
+router.post('/login/request-otp', authRateLimiter, validateRequest(requestOtpSchema), requestLoginOtp);
+router.post('/login/verify-otp', authRateLimiter, validateRequest(verifyOtpSchema), verifyLoginOtp);
 
 // Registration & OTP verification
-router.post('/signup', validateRequest(signupSchema), signup);
-router.post('/register', validateRequest(signupSchema), signup); // alias
-router.post('/signup/request-otp', validateRequest(signupSchema), requestSignupOtp);
-router.post('/signup/verify-otp', validateRequest(verifyOtpSchema), verifySignupOtp);
+router.post('/signup', authRateLimiter, verifyPublicBotProtection, validateRequest(signupSchema), signup);
+router.post('/register', authRateLimiter, verifyPublicBotProtection, validateRequest(signupSchema), signup); // alias
+router.post('/signup/request-otp', authRateLimiter, verifyPublicBotProtection, validateRequest(signupSchema), requestSignupOtp);
+router.post('/signup/verify-otp', authRateLimiter, validateRequest(verifyOtpSchema), verifySignupOtp);
 
-router.post('/resend-otp', validateRequest(resendOtpSchema), resendOtp);
+router.post('/resend-otp', authRateLimiter, validateRequest(resendOtpSchema), resendOtp);
 
 router.post('/logout', logout);
-router.post('/forgot-password', validateRequest(forgotPasswordSchema), forgotPassword);
-router.post('/reset-password/:token', validateRequest(resetPasswordSchema), resetPassword);
+router.post('/forgot-password', authRateLimiter, verifyPublicBotProtection, validateRequest(forgotPasswordSchema), forgotPassword);
+router.post('/reset-password/:token', authRateLimiter, validateRequest(resetPasswordSchema), resetPassword);
 router.get('/verify-email', verifyEmail);
 router.post('/verify-email', verifyEmail);
-router.post('/unsubscribe', unsubscribeEmails);
-router.post('/data-deletion-request', requestDataDeletion);
+router.post('/unsubscribe', authRateLimiter, verifyPublicBotProtection, unsubscribeEmails);
+router.post('/data-deletion-request', authRateLimiter, verifyPublicBotProtection, requestDataDeletion);
 
 // Authenticated user profile & settings routes
 router.get('/me', authenticate, getMe);

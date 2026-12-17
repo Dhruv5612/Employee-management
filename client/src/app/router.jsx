@@ -91,21 +91,35 @@ export const router = createBrowserRouter([
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
           { path: '/employees', element: <EmployeeListPage /> },
-          { path: '/employees/new', element: <EmployeeCreatePage /> },
           { path: '/employees/:id', element: <EmployeeDetailsPage /> },
-          { path: '/employees/:id/edit', element: <EmployeeEditPage /> },
           { path: '/departments', element: <DepartmentListPage /> },
-          { path: '/departments/new', element: <DepartmentCreatePage /> },
-          { path: '/departments/:id/edit', element: <DepartmentEditPage /> },
-          { path: '/reports', element: <ReportsPage /> },
           { path: '/leave-approvals', element: <LeaveApprovalsPage /> },
           { path: '/attendance', element: <AttendancePage /> },
           { path: '/payroll', element: <PayrollPage /> },
           { path: '/announcements', element: <AnnouncementsPage /> },
-          { path: '/activity-logs', element: <ActivityLogsPage /> },
-          { path: '/admin/users', element: <UserAdminPage /> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/settings', element: <SettingsPage /> },
+
+          // HR & Admin protected routes
+          {
+            element: <ProtectedRoute allowedRoles={['Admin', 'HR']} />,
+            children: [
+              { path: '/employees/new', element: <EmployeeCreatePage /> },
+              { path: '/employees/:id/edit', element: <EmployeeEditPage /> },
+              { path: '/departments/new', element: <DepartmentCreatePage /> },
+              { path: '/departments/:id/edit', element: <DepartmentEditPage /> },
+              { path: '/reports', element: <ReportsPage /> },
+            ],
+          },
+
+          // Admin-only routes
+          {
+            element: <ProtectedRoute allowedRoles={['Admin']} />,
+            children: [
+              { path: '/activity-logs', element: <ActivityLogsPage /> },
+              { path: '/admin/users', element: <UserAdminPage /> },
+            ],
+          },
         ],
       },
     ],

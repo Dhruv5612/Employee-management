@@ -7,6 +7,7 @@ import Select from '../../../components/common/Select.jsx';
 import { useToast } from '../../../hooks/useToast.js';
 import AuthShell from '../components/AuthShell.jsx';
 import PasswordCriteriaBox from '../components/PasswordCriteriaBox.jsx';
+import BotProtectionField from '../../../components/common/BotProtectionField.jsx';
 import {
   User,
   Mail,
@@ -34,7 +35,9 @@ export default function SignUpPage() {
     role: 'HR',
     ageConsent: false,
     termsConsent: false,
+    website: '',
   });
+  const [captchaToken, setCaptchaToken] = useState('');
   const [otp, setOtp] = useState('');
   const [otpEmail, setOtpEmail] = useState('');
   const [devOtp, setDevOtp] = useState('');
@@ -144,6 +147,8 @@ export default function SignUpPage() {
         phone: formData.phone.trim(),
         password: formData.password,
         role: sanitizedRole,
+        website: formData.website,
+        captchaToken,
       });
 
       if (res && res.requiresOtp) {
@@ -504,6 +509,12 @@ export default function SignUpPage() {
                 )}
               </div>
             </div>
+
+            <BotProtectionField
+              honeypotValue={formData.website}
+              onHoneypotChange={handleChange}
+              onCaptchaToken={setCaptchaToken}
+            />
 
             <button
               type="submit"

@@ -1,18 +1,22 @@
 import { ApiError } from '../utils/ApiError.js';
 
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, _next) {
   let error = err;
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (err.message && err.message.startsWith('CORS policy:')) {
+    error = ApiError.forbidden('Origin not allowed by CORS policy');
+  }
 
   // Handle Mongoose CastError (e.g., invalid ObjectId)
   if (err.name === 'CastError') {
-    error = ApiError.badRequest(`Invalid ${err.path}: ${err.value}`);
+    error = ApiError.badRequest(`Invalid ${err.path}`);
   }
 
   // Handle Mongoose Duplicate Key Error (E11000)
   if (err.code === 11000) {
     const field = Object.keys(err.keyValue || {})[0] || 'field';
-    const value = err.keyValue ? err.keyValue[field] : '';
-    error = ApiError.conflict(`Duplicate value '${value}' entered for ${field}`, [
+    error = ApiError.conflict(`Duplicate value entered for ${field}`, [
       { field, message: `${field.charAt(0).toUpperCase() + field.slice(1)} already exists` },
     ]);
   }
@@ -26,15 +30,16 @@ export function errorHandler(err, req, res, next) {
     error = ApiError.badRequest('Validation failed', errors);
   }
 
-  // Handle Mongoose DB buffering timeout (MongoDB Atlas unreachable or wrong credentials)
+  // Handle Mongoose DB buffering timeout without leaking infrastructure details in production
   if (err.message && err.message.includes('buffering timed out')) {
     error = ApiError.internal(
-      'Database connection failed. Please check MONGODB_URI in your Vercel Environment Variables and verify username/password, and ensure MongoDB Atlas Network Access has 0.0.0.0/0 enabled.'
+      isProd ? 'Service temporarily unavailable. Please try again shortly.' : 'Database connection timed out.'
     );
   }
 
   const statusCode = error.statusCode || 500;
-  const message = error.message || 'Internal server error';
+  const message =
+    isProd && statusCode >= 500 ? 'Internal server error' : error.message || 'Internal server error';
   const errors = error.errors || [];
 
   const response = {
@@ -43,7 +48,7 @@ export function errorHandler(err, req, res, next) {
     ...(errors.length > 0 && { errors }),
   };
 
-  if (process.env.NODE_ENV !== 'production' && statusCode === 500) {
+  if (!isProd && statusCode === 500) {
     response.stack = err.stack;
   }
 

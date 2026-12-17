@@ -5,35 +5,97 @@ import cookieParser from 'cookie-parser';
 import routes from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
+import { sanitizeInput } from './middleware/sanitizeInput.js';
+import { createRateLimiter } from './middleware/rateLimiter.js';
 
 const app = express();
 
+app.set('trust proxy', 1);
+
+const isProd = process.env.NODE_ENV === 'production';
+
+// Enforce HTTPS in production behind reverse proxies (Vercel / Nginx / Load Balancers)
+if (isProd) {
+  app.use((req, res, next) => {
+    const proto = req.headers['x-forwarded-proto'];
+    if (proto && proto !== 'https') {
+      return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+    }
+    next();
+  });
+}
+
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+      },
+    },
+    hsts: {
+      maxAge: 31536000,
+      includeSubDomains: true,
+      preload: true,
+    },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    frameguard: { action: 'deny' },
     crossOriginEmbedderPolicy: false,
   })
 );
 
+app.use((_req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+// Strict CORS allowlist (never reflect arbitrary origins in production)
+const configuredOrigins = [
+  process.env.CLIENT_URL,
+  ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : []),
+]
+  .map((o) => (o || '').trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, or Postman) or any local dev port
-      if (!origin || origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+      // Allow same-origin / server-to-server requests with no Origin header
+      if (!origin) {
         return callback(null, true);
       }
-      return callback(null, true);
+
+      const normalized = origin.replace(/\/+$/, '');
+      if (configuredOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+
+      if (!isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error('CORS policy: Origin not allowed'), false);
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
 
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
+app.use(sanitizeInput);
+
+const apiRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 250,
+  message: 'Too many API requests from this IP. Please try again shortly.',
+});
 
 app.use((req, _res, next) => {
-  if (req.url.startsWith('/api') || req.url.startsWith('/v1') || req.url.includes('health')) {
-    console.log(`[API Request] ${req.method} ${req.url} (matched: ${req.headers['x-matched-path'] || 'direct'})`);
+  if (!isProd && (req.url.startsWith('/api') || req.url.startsWith('/v1') || req.url.includes('health'))) {
+    console.log(`[API Request] ${req.method} ${req.url}`);
   }
   next();
 });
@@ -46,8 +108,8 @@ app.get(['/health', '/api/health', '/v1/health', '/api/v1/health'], (_req, res) 
   });
 });
 
-app.use('/api/v1', routes);
-app.use('/v1', routes);
+app.use('/api/v1', apiRateLimiter, routes);
+app.use('/v1', apiRateLimiter, routes);
 app.use(notFound);
 app.use(errorHandler);
 

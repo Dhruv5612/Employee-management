@@ -4,11 +4,14 @@ import { Trash2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import LegalPageLayout from '../components/LegalPageLayout.jsx';
 import apiClient from '../../../services/apiClient.js';
 import { useToast } from '../../../hooks/useToast.js';
+import BotProtectionField from '../../../components/common/BotProtectionField.jsx';
 
 export default function DataDeletionPage() {
   const [email, setEmail] = useState('');
   const [reason, setReason] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  const [website, setWebsite] = useState('');
+  const [captchaToken, setCaptchaToken] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const { success, error: toastError } = useToast();
@@ -30,6 +33,8 @@ export default function DataDeletionPage() {
       await apiClient.post('/auth/data-deletion-request', {
         email: trimmed,
         reason: reason.trim(),
+        website,
+        captchaToken,
       });
       setSubmitted(true);
       success('Your data deletion request has been recorded.');
@@ -136,6 +141,12 @@ export default function DataDeletionPage() {
                 address.
               </span>
             </label>
+
+            <BotProtectionField
+              honeypotValue={website}
+              onHoneypotChange={(e) => setWebsite(e.target.value)}
+              onCaptchaToken={setCaptchaToken}
+            />
 
             <div>
               <button
