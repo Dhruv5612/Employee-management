@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import fs from 'fs';
 import path from 'path';
 
@@ -34,6 +33,7 @@ export async function connectDatabase() {
         fs.mkdirSync(localDbDir, { recursive: true });
       }
 
+      const { MongoMemoryServer } = await import('mongodb-memory-server');
       mongoMemoryServer = await MongoMemoryServer.create({
         instance: {
           dbName: 'employee_management',

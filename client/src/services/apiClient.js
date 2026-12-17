@@ -30,7 +30,7 @@ if (typeof window !== 'undefined') {
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000, // 20s timeout for live API and real SMTP email delivery
+  timeout: 30000, // 30s timeout for serverless cold starts and SMTP delivery
   headers: {
     'Content-Type': 'application/json',
   },

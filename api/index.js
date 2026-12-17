@@ -26,9 +26,12 @@ export default async function handler(req, res) {
       }
     } catch (error) {
       console.error('[Vercel Serverless API] Database connection error:', error.message);
+      return res.status(503).json({
+        success: false,
+        message: 'Database connection unavailable. Please check MONGODB_URI and Atlas Network Access.',
+      });
     }
   }
 
   return app(req, res);
 }
-

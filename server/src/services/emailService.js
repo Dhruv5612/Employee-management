@@ -91,6 +91,9 @@ class EmailService {
             user,
             pass,
           },
+          connectionTimeout: 4000,
+          greetingTimeout: 4000,
+          socketTimeout: 6000,
         });
       } catch (err) {
         console.error('[EmailService] Could not initialize Gmail transporter:', err.message);
@@ -217,7 +220,7 @@ class EmailService {
           'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
         }
         : undefined;
-      const info = await transporter.sendMail({
+      const sendPromise = transporter.sendMail({
         from: `"Employee Management" <${sender}>`,
         to,
         subject,
@@ -225,6 +228,11 @@ class EmailService {
         text,
         headers,
       });
+      let sendTimer;
+      const timeoutPromise = new Promise((_, reject) => {
+        sendTimer = setTimeout(() => reject(new Error('SMTP send timeout')), 6500);
+      });
+      const info = await Promise.race([sendPromise, timeoutPromise]).finally(() => clearTimeout(sendTimer));
       console.log(`[EmailService] Real email successfully sent to ${to}: ${info.messageId}`);
       return { success: true, messageId: info.messageId, delivered: true, simulated: false };
     } catch (sendErr) {
