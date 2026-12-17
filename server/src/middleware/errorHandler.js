@@ -42,7 +42,11 @@ export function errorHandler(err, req, res, _next) {
     console.error('[ErrorHandler]', err.message || err);
   }
   const message =
-    isProd && statusCode >= 500 ? 'Internal server error' : error.message || 'Internal server error';
+    err.exposeConfigError
+      ? err.message
+      : isProd && statusCode >= 500
+        ? 'Internal server error'
+        : error.message || 'Internal server error';
   const errors = error.errors || [];
 
   const response = {

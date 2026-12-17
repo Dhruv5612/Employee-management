@@ -7,7 +7,10 @@ export function getJwtSecret() {
   if (!secret) {
     if (process.env.NODE_ENV === 'production') {
       console.error('[Auth] Missing JWT_ACCESS_SECRET (or JWT_SECRET) in production environment variables.');
-      throw new Error('JWT_ACCESS_SECRET environment variable must be configured in production');
+      const err = new Error('Server configuration error: JWT_ACCESS_SECRET environment variable is missing.');
+      err.statusCode = 503;
+      err.exposeConfigError = true;
+      throw err;
     }
     return 'dev_only_jwt_secret_emp_mgmt_2026';
   }
