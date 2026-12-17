@@ -2,37 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../services/authApi.js';
 import authStorage from '../../../services/authStorage.js';
-import Button from '../../../components/common/Button.jsx';
 import Input from '../../../components/common/Input.jsx';
 import { useToast } from '../../../hooks/useToast.js';
+import AuthShell from '../components/AuthShell.jsx';
+import PasswordCriteriaBox from '../components/PasswordCriteriaBox.jsx';
 import {
   Mail,
   Lock,
   Sparkles,
   Eye,
   EyeOff,
-  ShieldAlert,
   ArrowLeft,
   LogIn,
   KeyRound,
   RefreshCw,
   CheckCircle2,
-  Check,
-  X,
   ShieldCheck,
 } from 'lucide-react';
 import { isDemoMode, setDemoMode } from '../../../services/apiClient.js';
 
 export default function LoginPage() {
-  // 2-Step Sign In Flow: 'CREDENTIALS' -> 'OTP_VERIFICATION'
   const [step, setStep] = useState('CREDENTIALS');
-
-  // Credentials
   const [email, setEmail] = useState('dhruvkamariya1@gmail.com');
   const [password, setPassword] = useState('Admin@123');
   const [showPassword, setShowPassword] = useState(false);
 
-  // OTP Verification
   const [otp, setOtp] = useState('');
   const [otpEmail, setOtpEmail] = useState('');
   const [devOtp, setDevOtp] = useState('');
@@ -40,7 +34,6 @@ export default function LoginPage() {
   const [countdown, setCountdown] = useState(60);
   const [resending, setResending] = useState(false);
 
-  // General State
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [errorBanner, setErrorBanner] = useState('');
@@ -49,13 +42,11 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { success, error: toastError, info } = useToast();
 
-  // Password criteria indicators (8+ chars, alphabet, number, special char)
   const hasMinLength = password.length >= 8;
   const hasAlphabet = /[a-zA-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
   const hasSpecial = /[^a-zA-Z0-9]/.test(password);
 
-  // Countdown timer for resend OTP
   useEffect(() => {
     let timer;
     if (step === 'OTP_VERIFICATION' && countdown > 0) {
@@ -91,7 +82,6 @@ export default function LoginPage() {
     return Object.keys(errs).length === 0;
   };
 
-  // Step 1: Submit Credentials -> Backend authenticates email & password, then dispatches OTP to Gmail
   const handleAuthenticate = async (e) => {
     if (e) e.preventDefault();
     if (!validateCredentials()) return;
@@ -116,7 +106,6 @@ export default function LoginPage() {
           info('Password verified! OTP code generated.');
         }
       } else if (res && res.token) {
-        // Direct fallback if OTP was disabled on backend
         authStorage.setToken(res.token);
         authStorage.setUser(res.user);
         success(`Welcome back, ${res.user.name || 'User'}!`);
@@ -131,7 +120,6 @@ export default function LoginPage() {
     }
   };
 
-  // Step 2: Verify Gmail OTP code -> Final authorization to Dashboard
   const handleVerifyOtp = async (e) => {
     if (e) e.preventDefault();
     if (isLoading) return;
@@ -159,7 +147,6 @@ export default function LoginPage() {
     }
   };
 
-  // Resend OTP
   const handleResendOtp = async () => {
     if (countdown > 0 || resending || isLoading) return;
     setResending(true);
@@ -195,493 +182,304 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#0f172a',
-        padding: '2rem 1.5rem',
-        backgroundImage: 'radial-gradient(circle at 50% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 65%)',
-      }}
+    <AuthShell
+      icon={step === 'OTP_VERIFICATION' ? ShieldCheck : Sparkles}
+      iconTone={step === 'OTP_VERIFICATION' ? 'success' : 'primary'}
+      title={step === 'OTP_VERIFICATION' ? 'Two-Factor Approval' : 'Sign In to Workspace'}
+      subtitle={
+        step === 'OTP_VERIFICATION'
+          ? 'Confirm your identity using the 6-digit approval code'
+          : 'Enter your credentials to receive an approval code'
+      }
+      demoActive={demoActive}
+      onToggleMode={toggleMode}
+      errorBanner={errorBanner}
+      showcaseTag="Secure Sign In"
+      showcaseHeadline="Welcome Back to Your Team Portal"
+      showcaseDesc="Sign in using your workspace email and 2FA verification, or toggle Demo Mode to explore locally."
     >
-      <div style={{ width: '100%', maxWidth: '470px' }}>
-        {/* Back to Home Link */}
-        <div style={{ marginBottom: '1.25rem' }}>
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              color: '#94a3b8',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              textDecoration: 'none',
-              transition: 'color 0.2s',
+      {step === 'CREDENTIALS' && (
+        <form onSubmit={handleAuthenticate} noValidate>
+          <Input
+            label="Work Email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (errors.email) setErrors((prev) => ({ ...prev, email: null }));
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
-          >
-            <ArrowLeft size={16} />
-            <span>Back to Home</span>
-          </Link>
-        </div>
+            placeholder="dhruvkamariya1@gmail.com"
+            icon={Mail}
+            error={errors.email}
+            required
+          />
 
-        {/* Main Card */}
-        <div
-          className="card"
-          style={{
-            width: '100%',
-            padding: '2.5rem 2rem',
-            boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.55)',
-            borderRadius: '1.25rem',
-            backgroundColor: '#ffffff',
-          }}
-        >
-          {/* Header */}
-          <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-            <div
-              style={{
-                width: '52px',
-                height: '52px',
-                borderRadius: '14px',
-                background:
-                  step === 'OTP_VERIFICATION'
-                    ? 'linear-gradient(135deg, #10b981, #059669)'
-                    : 'linear-gradient(135deg, #4f46e5, #4338ca)',
-                color: '#ffffff',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow:
-                  step === 'OTP_VERIFICATION'
-                    ? '0 8px 16px rgba(16, 185, 129, 0.35)'
-                    : '0 8px 16px rgba(79, 70, 229, 0.35)',
-                marginBottom: '0.85rem',
-                transition: 'all 0.3s ease',
+          <div style={{ position: 'relative' }}>
+            <Input
+              label="Password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errors.password) setErrors((prev) => ({ ...prev, password: null }));
               }}
-            >
-              {step === 'OTP_VERIFICATION' ? <ShieldCheck size={28} /> : <Sparkles size={28} />}
+              placeholder="Min 8 chars, letter, number, symbol"
+              icon={Lock}
+              error={errors.password}
+              endAdornment={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--ws-text-muted)',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              }
+              required
+            />
+
+            <PasswordCriteriaBox password={password} />
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-0.25rem', marginBottom: '1.25rem' }}>
+              <Link
+                to="/forgot-password"
+                style={{
+                  fontSize: '0.84rem',
+                  color: 'var(--ws-accent)',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                }}
+              >
+                <KeyRound size={13} aria-hidden="true" />
+                <span>Forgot password?</span>
+              </Link>
             </div>
-            <h2 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.025em' }}>
-              {step === 'OTP_VERIFICATION' ? 'Two-Factor Approval' : 'Sign In to Workspace'}
-            </h2>
-            <p style={{ fontSize: '0.875rem', color: '#64748b', marginTop: '0.25rem' }}>
-              {step === 'OTP_VERIFICATION'
-                ? 'Confirm your identity using the Gmail OTP code'
-                : 'Enter your credentials to receive an approval code'}
-            </p>
           </div>
 
-          {/* Error Banner */}
-          {errorBanner && (
+          <button type="submit" disabled={isLoading} className="btn-3d-primary" style={{ width: '100%' }}>
+            <LogIn size={16} aria-hidden="true" />
+            <span>{isLoading ? 'Signing In...' : 'Sign In to Workspace'}</span>
+          </button>
+        </form>
+      )}
+
+      {step === 'OTP_VERIFICATION' && (
+        <form onSubmit={handleVerifyOtp} noValidate>
+          <div
+            style={{
+              padding: '0.9rem 1rem',
+              backgroundColor: 'var(--ws-bg-subtle)',
+              border: '1px solid var(--ws-border)',
+              borderRadius: '12px',
+              marginBottom: '1.2rem',
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: '0.8rem', color: 'var(--ws-text-muted)' }}>
+              {isDelivered
+                ? 'A 6-digit approval code was dispatched to:'
+                : 'Safe-mode approval code (no external email sent) for:'}
+            </div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--ws-text)', marginTop: '2px' }}>
+              {otpEmail}
+            </div>
+          </div>
+
+          {isDelivered ? (
             <div
               style={{
-                padding: '0.75rem 1rem',
-                backgroundColor: '#fef2f2',
-                border: '1px solid #fecaca',
-                borderRadius: '8px',
-                color: '#991b1b',
-                fontSize: '0.85rem',
+                padding: '0.85rem 1rem',
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                border: '1px solid rgba(16, 185, 129, 0.3)',
+                borderRadius: '12px',
+                color: '#10b981',
+                fontSize: '0.84rem',
                 marginBottom: '1.25rem',
                 display: 'flex',
-                alignItems: 'flex-start',
+                alignItems: 'center',
                 gap: '0.6rem',
               }}
             >
-              <ShieldAlert size={18} color="#dc2626" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+              <CheckCircle2 size={20} style={{ flexShrink: 0 }} aria-hidden="true" />
               <div>
-                <div style={{ fontWeight: 600 }}>{errorBanner}</div>
+                <strong>Email sent!</strong> Check your inbox or spam folder for your 6-digit approval code.
               </div>
             </div>
-          )}
-
-          {/* ================= STEP 1: CREDENTIALS (Email & Password) ================= */}
-          {step === 'CREDENTIALS' && (
-            <form onSubmit={handleAuthenticate} noValidate>
-              <Input
-                label="Work Email"
-                name="email"
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (errors.email) setErrors((prev) => ({ ...prev, email: null }));
-                }}
-                placeholder="dhruvkamariya1@gmail.com"
-                icon={Mail}
-                error={errors.email}
-                required
-              />
-
-              <div style={{ position: 'relative' }}>
-                <Input
-                  label="Password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (errors.password) setErrors((prev) => ({ ...prev, password: null }));
-                  }}
-                  placeholder="Min 8 chars, letter, number, symbol"
-                  icon={Lock}
-                  error={errors.password}
-                  endAdornment={
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#94a3b8',
-                        cursor: 'pointer',
-                        padding: '4px',
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  }
-                  required
-                />
-
-                {/* Password Criteria Feedback Checklist */}
-                <div
-                  style={{
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    padding: '0.65rem 0.85rem',
-                    marginTop: '-0.35rem',
-                    marginBottom: '1rem',
-                    fontSize: '0.75rem',
-                  }}
-                >
-                  <div style={{ color: '#64748b', fontWeight: 600, marginBottom: '0.35rem' }}>
-                    Password Requirements:
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.35rem' }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        color: hasMinLength ? '#16a34a' : '#64748b',
-                        fontWeight: hasMinLength ? 600 : 400,
-                      }}
-                    >
-                      {hasMinLength ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                      <span>8+ characters</span>
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        color: hasAlphabet ? '#16a34a' : '#64748b',
-                        fontWeight: hasAlphabet ? 600 : 400,
-                      }}
-                    >
-                      {hasAlphabet ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                      <span>Alphabet (letter)</span>
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        color: hasNumber ? '#16a34a' : '#64748b',
-                        fontWeight: hasNumber ? 600 : 400,
-                      }}
-                    >
-                      {hasNumber ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                      <span>Number (0-9)</span>
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        color: hasSpecial ? '#16a34a' : '#64748b',
-                        fontWeight: hasSpecial ? 600 : 400,
-                      }}
-                    >
-                      {hasSpecial ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                      <span>Special char (!@#$)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-0.35rem', marginBottom: '1.25rem' }}>
-                  <Link
-                    to="/forgot-password"
-                    style={{
-                      fontSize: '0.825rem',
-                      color: '#4f46e5',
-                      fontWeight: 600,
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.3rem',
-                      transition: 'color 0.2s',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = '#3730a3')}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = '#4f46e5')}
-                  >
-                    <KeyRound size={13} />
-                    <span>Forgot password?</span>
-                  </Link>
+          ) : (
+            <div
+              style={{
+                padding: '0.85rem 1rem',
+                backgroundColor: 'var(--ws-badge-bg)',
+                border: '1px solid var(--ws-border-strong)',
+                borderRadius: '12px',
+                color: 'var(--ws-text)',
+                fontSize: '0.84rem',
+                marginBottom: '1.25rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.75rem',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <KeyRound size={18} color="var(--ws-accent)" style={{ flexShrink: 0 }} aria-hidden="true" />
+                <div>
+                  <strong>Demo / Safe Mode OTP:</strong>{' '}
+                  <span style={{ fontFamily: 'monospace', fontWeight: 800, letterSpacing: '2px' }}>
+                    {devOtp || 'Check server logs'}
+                  </span>
                 </div>
               </div>
-
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={isLoading}
-                icon={LogIn}
-                style={{ width: '100%', padding: '0.75rem' }}
-              >
-                Sign In to Workspace
-              </Button>
-            </form>
-          )}
-
-          {/* ================= STEP 2: GMAIL OTP VERIFICATION ================= */}
-          {step === 'OTP_VERIFICATION' && (
-            <form onSubmit={handleVerifyOtp} noValidate>
-              <div
-                style={{
-                  padding: '0.85rem 1rem',
-                  backgroundColor: '#f1f5f9',
-                  borderRadius: '10px',
-                  marginBottom: '1.25rem',
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                  {isDelivered
-                    ? 'A 6-digit approval code was dispatched to your Gmail:'
-                    : 'Safe-mode approval code (no external email sent) for:'}
-                </div>
-                <div style={{ fontSize: '0.925rem', fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
-                  {otpEmail}
-                </div>
-              </div>
-
-              {/* Delivery notification or Safe/Demo Mode OTP badge */}
-              {isDelivered ? (
-                <div
-                  style={{
-                    padding: '0.85rem 1rem',
-                    backgroundColor: '#f0fdf4',
-                    border: '1px solid #bbf7d0',
-                    borderRadius: '10px',
-                    color: '#166534',
-                    fontSize: '0.825rem',
-                    marginBottom: '1.25rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.6rem',
-                  }}
-                >
-                  <CheckCircle2 size={20} color="#16a34a" style={{ flexShrink: 0 }} />
-                  <div>
-                    <strong>Email sent!</strong> A 6-digit approval code was dispatched directly to your Gmail (<strong>{otpEmail}</strong>). Please check your inbox or spam folder.
-                  </div>
-                </div>
-              ) : (
-                <div
-                  style={{
-                    padding: '0.85rem 1rem',
-                    backgroundColor: '#eef2ff',
-                    border: '1px solid #c7d2fe',
-                    borderRadius: '10px',
-                    color: '#312e81',
-                    fontSize: '0.825rem',
-                    marginBottom: '1.25rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '0.75rem',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <KeyRound size={20} color="#4f46e5" style={{ flexShrink: 0 }} />
-                    <div>
-                      <strong>Demo / Safe Mode OTP:</strong>{' '}
-                      <span style={{ fontFamily: 'monospace', fontWeight: 800, letterSpacing: '2px', fontSize: '0.95rem' }}>
-                        {devOtp || 'Check server logs'}
-                      </span>
-                      <div style={{ fontSize: '0.75rem', color: '#4338ca', marginTop: '2px' }}>
-                        Outbound email skipped for demo/non-routable domain to prevent mail bounces.
-                      </div>
-                    </div>
-                  </div>
-                  {devOtp && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOtp(devOtp);
-                        if (errors.otp) setErrors({});
-                      }}
-                      style={{
-                        background: '#4f46e5',
-                        color: '#ffffff',
-                        border: 'none',
-                        borderRadius: '6px',
-                        padding: '5px 10px',
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        flexShrink: 0,
-                      }}
-                    >
-                      Auto Fill
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div style={{ marginBottom: '1.25rem' }}>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    color: '#334155',
-                    marginBottom: '0.4rem',
-                    textAlign: 'center',
-                  }}
-                >
-                  6-Digit Verification Code
-                </label>
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={otp}
-                  autoFocus
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, '');
-                    setOtp(val);
-                    if (errors.otp) setErrors({});
-                  }}
-                  placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"
-                  style={{
-                    width: '100%',
-                    padding: '0.85rem 1rem',
-                    textAlign: 'center',
-                    fontSize: '1.75rem',
-                    fontWeight: 700,
-                    letterSpacing: '12px',
-                    fontFamily: 'monospace',
-                    borderRadius: '10px',
-                    border: errors.otp ? '2px solid #ef4444' : '2px solid #cbd5e1',
-                    outline: 'none',
-                    transition: 'border-color 0.2s',
-                    backgroundColor: '#fafafa',
-                  }}
-                />
-                {errors.otp && (
-                  <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.35rem', textAlign: 'center' }}>
-                    {errors.otp}
-                  </p>
-                )}
-              </div>
-
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={isLoading}
-                icon={KeyRound}
-                style={{
-                  width: '100%',
-                  padding: '0.8rem',
-                  backgroundColor: '#10b981',
-                  borderColor: '#10b981',
-                }}
-              >
-                Verify & Access Dashboard
-              </Button>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginTop: '1.25rem',
-                  fontSize: '0.8rem',
-                }}
-              >
+              {devOtp && (
                 <button
                   type="button"
                   onClick={() => {
-                    setStep('CREDENTIALS');
-                    setErrors({});
-                    setErrorBanner('');
+                    setOtp(devOtp);
+                    if (errors.otp) setErrors({});
                   }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#64748b',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontWeight: 600,
-                    padding: 0,
-                  }}
+                  className="btn-3d-primary"
+                  style={{ padding: '4px 10px', fontSize: '0.75rem', borderRadius: '8px', boxShadow: 'none' }}
                 >
-                  <ArrowLeft size={14} /> Back to Sign In
+                  Auto Fill
                 </button>
-
-                <button
-                  type="button"
-                  disabled={countdown > 0 || resending}
-                  onClick={handleResendOtp}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: countdown > 0 ? '#94a3b8' : '#4f46e5',
-                    cursor: countdown > 0 ? 'not-allowed' : 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontWeight: 600,
-                    padding: 0,
-                  }}
-                >
-                  <RefreshCw size={13} className={resending ? 'animate-spin' : ''} />
-                  {countdown > 0 ? `Resend code (${countdown}s)` : 'Resend code'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Sign Up Link */}
-          {step === 'CREDENTIALS' && (
-            <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.85rem', color: '#64748b' }}>
-              Don't have an account?{' '}
-              <Link to="/signup" style={{ fontWeight: 700, color: '#4f46e5' }}>
-                Create an account
-              </Link>
+              )}
             </div>
           )}
-        </div>
 
-        {/* Footer info */}
-        <div style={{ textAlign: 'center', marginTop: '1.5rem', color: '#64748b', fontSize: '0.8rem' }}>
-          &copy; {new Date().getFullYear()} EmployeeHub Enterprise. All rights reserved.
+          <div style={{ marginBottom: '1.25rem' }}>
+            <label
+              htmlFor="login-otp-input"
+              style={{
+                display: 'block',
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                color: 'var(--ws-text-secondary)',
+                marginBottom: '0.45rem',
+                textAlign: 'center',
+              }}
+            >
+              6-Digit Verification Code
+            </label>
+            <input
+              id="login-otp-input"
+              type="text"
+              maxLength={6}
+              value={otp}
+              autoFocus
+              onChange={(e) => {
+                const val = e.target.value.replace(/\D/g, '');
+                setOtp(val);
+                if (errors.otp) setErrors({});
+              }}
+              placeholder="••••••"
+              className="ws-input"
+              style={{
+                textAlign: 'center',
+                fontSize: '1.75rem',
+                fontWeight: 800,
+                letterSpacing: '12px',
+                fontFamily: 'monospace',
+                borderWidth: '2px',
+                borderColor: errors.otp ? '#ef4444' : undefined,
+              }}
+            />
+            {errors.otp && (
+              <p style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: '0.35rem', textAlign: 'center' }}>
+                {errors.otp}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="btn-3d-primary"
+            style={{
+              width: '100%',
+              background: 'linear-gradient(135deg, #10b981, #059669)',
+              boxShadow: '0 5px 0 #047857, 0 12px 24px -6px rgba(16, 185, 129, 0.45)',
+            }}
+          >
+            <KeyRound size={16} aria-hidden="true" />
+            <span>{isLoading ? 'Verifying...' : 'Verify & Access Dashboard'}</span>
+          </button>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginTop: '1.25rem',
+              fontSize: '0.82rem',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setStep('CREDENTIALS');
+                setErrors({});
+                setErrorBanner('');
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--ws-text-muted)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontWeight: 700,
+                padding: 0,
+              }}
+            >
+              <ArrowLeft size={14} aria-hidden="true" /> Back to Sign In
+            </button>
+
+            <button
+              type="button"
+              disabled={countdown > 0 || resending}
+              onClick={handleResendOtp}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: countdown > 0 ? 'var(--ws-text-muted)' : 'var(--ws-accent)',
+                cursor: countdown > 0 ? 'not-allowed' : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontWeight: 700,
+                padding: 0,
+              }}
+            >
+              <RefreshCw size={13} className={resending ? 'animate-spin' : ''} aria-hidden="true" />
+              {countdown > 0 ? `Resend code (${countdown}s)` : 'Resend code'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {step === 'CREDENTIALS' && (
+        <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.86rem', color: 'var(--ws-text-muted)' }}>
+          Don&apos;t have an account?{' '}
+          <Link to="/signup" style={{ fontWeight: 700, color: 'var(--ws-accent)', textDecoration: 'underline' }}>
+            Create an account
+          </Link>
         </div>
-      </div>
-    </div>
+      )}
+    </AuthShell>
   );
 }

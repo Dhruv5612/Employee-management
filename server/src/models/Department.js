@@ -38,4 +38,3 @@ departmentSchema.index({ name: 1 }, { unique: true });
 departmentSchema.index({ code: 1 }, { unique: true });
 
 export const Department = mongoose.model('Department', departmentSchema);
-export default Department;

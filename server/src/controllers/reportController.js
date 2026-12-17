@@ -1,4 +1,5 @@
 import { ReportService } from '../services/reportService.js';
+import { InsightsService } from '../services/insightsService.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const getReportSummary = asyncHandler(async (req, res) => {
@@ -56,5 +57,15 @@ export const exportEmployees = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: records,
+  });
+});
+
+export const generateInsights = asyncHandler(async (req, res) => {
+  const summary = await ReportService.getSummaryReport({ ...req.query, ...req.body });
+  const insights = await InsightsService.generateWorkforceInsights(summary);
+
+  res.status(200).json({
+    success: true,
+    data: insights,
   });
 });

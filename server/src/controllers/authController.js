@@ -1,5 +1,7 @@
 import { AuthService } from '../services/authService.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { User } from '../models/User.js';
+import { AuditLog } from '../models/AuditLog.js';
 
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
@@ -214,5 +216,54 @@ export const deleteUser = asyncHandler(async (req, res) => {
     success: true,
     message: 'User deleted successfully',
     data: result,
+  });
+});
+
+export const deleteMyAccount = asyncHandler(async (req, res) => {
+  const userId = req.user?._id;
+  await User.findByIdAndDelete(userId);
+  await AuditLog.create({
+    action: 'ACCOUNT_SELF_DELETED',
+    entityType: 'User',
+    entityId: userId,
+    performedBy: req.user?.email || 'self',
+    details: 'User permanently deleted their own account and personal data.',
+  }).catch(() => {});
+
+  res.clearCookie('token');
+  res.status(200).json({
+    success: true,
+    message: 'Your account and personal data have been deleted.',
+  });
+});
+
+export const unsubscribeEmails = asyncHandler(async (req, res) => {
+  const email = (req.body?.email || '').trim().toLowerCase();
+  if (email) {
+    await User.findOneAndUpdate(
+      { email },
+      { $set: { 'preferences.emailNotifications': false } }
+    );
+  }
+  res.status(200).json({
+    success: true,
+    message: 'Email notification preferences updated.',
+  });
+});
+
+export const requestDataDeletion = asyncHandler(async (req, res) => {
+  const email = (req.body?.email || '').trim().toLowerCase();
+  const reason = (req.body?.reason || '').trim();
+  if (email) {
+    await AuditLog.create({
+      action: 'DATA_DELETION_REQUESTED',
+      entityType: 'User',
+      performedBy: email,
+      details: reason ? `Data deletion requested: ${reason}` : 'Data deletion requested via public form.',
+    }).catch(() => {});
+  }
+  res.status(200).json({
+    success: true,
+    message: 'Your data deletion request has been recorded.',
   });
 });

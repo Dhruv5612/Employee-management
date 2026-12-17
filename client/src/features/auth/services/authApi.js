@@ -88,6 +88,12 @@ export const authApi = {
     return response.data;
   },
 
+  async deleteMyAccount() {
+    const response = await apiClient.delete('/auth/me');
+    authStorage.clear();
+    return response.data;
+  },
+
   async logout() {
     try {
       await apiClient.post('/auth/logout');

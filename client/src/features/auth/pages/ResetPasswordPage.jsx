@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../services/authApi.js';
-import Button from '../../../components/common/Button.jsx';
 import Input from '../../../components/common/Input.jsx';
 import { useToast } from '../../../hooks/useToast.js';
+import AuthShell from '../components/AuthShell.jsx';
+import PasswordCriteriaBox from '../components/PasswordCriteriaBox.jsx';
 import {
   Lock,
   Check,
@@ -12,7 +13,6 @@ import {
   Eye,
   EyeOff,
   ShieldCheck,
-  ShieldAlert,
   CheckCircle2,
   LogIn,
 } from 'lucide-react';
@@ -36,7 +36,6 @@ export default function ResetPasswordPage() {
 
   const { success, error: toastError, info } = useToast();
 
-  // Password criteria indicators (8+ chars, alphabet, number, special char)
   const hasMinLength = password.length >= 8;
   const hasAlphabet = /[a-zA-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
@@ -44,7 +43,6 @@ export default function ResetPasswordPage() {
   const isCriteriaMet = hasMinLength && hasAlphabet && hasNumber && hasSpecial;
   const passwordsMatch = password.length > 0 && confirmPassword.length > 0 && password === confirmPassword;
 
-  // Auto-redirect countdown on success
   useEffect(() => {
     let timer;
     if (isSuccess && redirectCountdown > 0) {
@@ -120,354 +118,181 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#0f172a',
-        padding: '3rem 1.5rem',
-        backgroundImage: 'radial-gradient(circle at 50% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 65%)',
-        overflowY: 'auto',
-      }}
+    <AuthShell
+      icon={isSuccess ? CheckCircle2 : ShieldCheck}
+      iconTone={isSuccess ? 'success' : 'primary'}
+      title={isSuccess ? 'Password Reset Complete!' : 'Set New Password'}
+      subtitle={
+        isSuccess
+          ? 'Your password has been securely updated. You can now log into your workspace.'
+          : 'Create a new secure password for your workspace account'
+      }
+      backTo="/signin"
+      backLabel="Back to Sign In"
+      demoActive={demoActive}
+      onToggleMode={toggleMode}
+      errorBanner={errorBanner}
+      errorSubContent={
+        errorBanner && errorBanner.toLowerCase().includes('expired') ? (
+          <div style={{ marginTop: '0.35rem' }}>
+            <Link to="/forgot-password" style={{ color: 'var(--ws-accent)', fontWeight: 700, textDecoration: 'underline' }}>
+              Request a new reset link &rarr;
+            </Link>
+          </div>
+        ) : null
+      }
+      showcaseTag="Password Update"
+      showcaseHeadline="Choose a Strong New Password"
+      showcaseDesc="Passwords require at least 8 characters, including letters, numbers, and symbols."
     >
-      <div style={{ width: '100%', maxWidth: '480px', margin: 'auto 0' }}>
-        {/* Back Link */}
-        <div style={{ marginBottom: '1.25rem' }}>
-          <Link
-            to="/signin"
+      {isSuccess ? (
+        <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
+          <div
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              color: '#94a3b8',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              textDecoration: 'none',
-              transition: 'color 0.2s',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
+              borderRadius: '14px',
+              padding: '1.25rem',
+              marginBottom: '1.5rem',
+              color: '#10b981',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
           >
-            <ArrowLeft size={16} />
-            <span>Back to Sign In</span>
-          </Link>
-        </div>
-
-        {/* Main Card */}
-        <div
-          className="card"
-          style={{
-            width: '100%',
-            padding: '2.5rem 2rem',
-            boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.55)',
-            borderRadius: '1.25rem',
-            backgroundColor: '#ffffff',
-          }}
-        >
-          {/* Header */}
-          <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-            <div
-              style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '16px',
-                background: isSuccess
-                  ? 'linear-gradient(135deg, #10b981, #059669)'
-                  : 'linear-gradient(135deg, #4f46e5, #4338ca)',
-                color: '#ffffff',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: isSuccess
-                  ? '0 10px 20px rgba(16, 185, 129, 0.35)'
-                  : '0 10px 20px rgba(79, 70, 229, 0.35)',
-                marginBottom: '1rem',
-                transition: 'all 0.3s ease',
-              }}
-            >
-              {isSuccess ? <CheckCircle2 size={30} /> : <ShieldCheck size={30} />}
+            <div style={{ fontWeight: 800, fontSize: '0.98rem', marginBottom: '0.35rem' }}>Ready to Sign In!</div>
+            <div style={{ fontSize: '0.86rem', color: 'var(--ws-text-secondary)' }}>
+              Redirecting to sign in page in <strong>{redirectCountdown}</strong> seconds...
             </div>
-
-            <h2 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.025em' }}>
-              {isSuccess ? 'Password Reset Complete!' : 'Set New Password'}
-            </h2>
-            <p style={{ fontSize: '0.875rem', color: '#64748b', marginTop: '0.35rem', lineHeight: 1.5 }}>
-              {isSuccess
-                ? 'Your password has been securely updated. You can now log into your workspace.'
-                : 'Create a new secure password for your workspace account'}
-            </p>
           </div>
 
-          {/* Success State View */}
-          {isSuccess ? (
-            <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
-              <div
-                style={{
-                  backgroundColor: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  borderRadius: '12px',
-                  padding: '1.25rem',
-                  marginBottom: '1.5rem',
-                  color: '#166534',
-                }}
-              >
-                <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.35rem' }}>
-                  Ready to Sign In!
-                </div>
-                <div style={{ fontSize: '0.85rem', color: '#15803d' }}>
-                  Redirecting to sign in page in <strong>{redirectCountdown}</strong> seconds...
-                </div>
-              </div>
-
-              <Button
-                type="button"
-                variant="primary"
-                onClick={() => navigate('/signin')}
-                icon={LogIn}
-                style={{ width: '100%', padding: '0.8rem', fontSize: '0.95rem' }}
-              >
-                Go to Sign In Now
-              </Button>
-            </div>
-          ) : (
-            /* Reset Form */
-            <form onSubmit={handleReset} noValidate>
-              {/* Error Banner */}
-              {errorBanner && (
-                <div
-                  style={{
-                    padding: '0.75rem 1rem',
-                    backgroundColor: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    borderRadius: '8px',
-                    color: '#991b1b',
-                    fontSize: '0.85rem',
-                    marginBottom: '1.25rem',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '0.6rem',
-                  }}
-                >
-                  <ShieldAlert size={18} color="#dc2626" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{errorBanner}</div>
-                    {errorBanner.toLowerCase().includes('expired') && (
-                      <div style={{ marginTop: '0.35rem' }}>
-                        <Link
-                          to="/forgot-password"
-                          style={{ color: '#b91c1c', fontWeight: 700, textDecoration: 'underline' }}
-                        >
-                          Click here to request a new reset link &rarr;
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* New Password */}
-              <Input
-                label="New Password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (errors.password) setErrors((prev) => ({ ...prev, password: null }));
-                }}
-                placeholder="Min 8 characters, letter, number, symbol"
-                icon={Lock}
-                error={errors.password}
-                endAdornment={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#94a3b8',
-                      cursor: 'pointer',
-                      padding: '4px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                }
-                required
-              />
-
-              {/* Password Criteria Feedback Checklist */}
-              <div
-                style={{
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  padding: '0.65rem 0.85rem',
-                  marginTop: '-0.35rem',
-                  marginBottom: '1rem',
-                  fontSize: '0.75rem',
-                }}
-              >
-                <div style={{ color: '#64748b', fontWeight: 600, marginBottom: '0.35rem' }}>
-                  Password Requirements:
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.35rem' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      color: hasMinLength ? '#16a34a' : '#64748b',
-                      fontWeight: hasMinLength ? 600 : 400,
-                    }}
-                  >
-                    {hasMinLength ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                    <span>8+ characters</span>
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      color: hasAlphabet ? '#16a34a' : '#64748b',
-                      fontWeight: hasAlphabet ? 600 : 400,
-                    }}
-                  >
-                    {hasAlphabet ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                    <span>Alphabet (letter)</span>
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      color: hasNumber ? '#16a34a' : '#64748b',
-                      fontWeight: hasNumber ? 600 : 400,
-                    }}
-                  >
-                    {hasNumber ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                    <span>Number (0-9)</span>
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      color: hasSpecial ? '#16a34a' : '#64748b',
-                      fontWeight: hasSpecial ? 600 : 400,
-                    }}
-                  >
-                    {hasSpecial ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                    <span>Special char (!@#$)</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Confirm Password */}
-              <Input
-                label="Confirm New Password"
-                name="confirmPassword"
-                type={showConfirmPassword ? 'text' : 'password'}
-                value={confirmPassword}
-                onChange={(e) => {
-                  setConfirmPassword(e.target.value);
-                  if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: null }));
-                }}
-                placeholder="Re-enter your new password"
-                icon={Lock}
-                error={errors.confirmPassword}
-                endAdornment={
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#94a3b8',
-                      cursor: 'pointer',
-                      padding: '4px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                }
-                required
-              />
-
-              {/* Match indicator */}
-              {confirmPassword.length > 0 && (
-                <div
-                  style={{
-                    fontSize: '0.75rem',
-                    marginTop: '-0.35rem',
-                    marginBottom: '1.25rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    color: passwordsMatch ? '#16a34a' : '#dc2626',
-                    fontWeight: 600,
-                  }}
-                >
-                  {passwordsMatch ? (
-                    <>
-                      <Check size={14} color="#16a34a" />
-                      <span>Passwords match perfectly</span>
-                    </>
-                  ) : (
-                    <>
-                      <X size={14} color="#dc2626" />
-                      <span>Passwords do not match yet</span>
-                    </>
-                  )}
-                </div>
-              )}
-
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={isLoading}
-                disabled={!isCriteriaMet || !passwordsMatch || isLoading}
-                icon={Check}
-                style={{ width: '100%', padding: '0.8rem', fontSize: '0.95rem', marginTop: '0.5rem' }}
-              >
-                Reset Password & Continue
-              </Button>
-
-              <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-                <Link
-                  to="/signin"
-                  style={{
-                    fontSize: '0.85rem',
-                    color: '#64748b',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#4f46e5')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
-                >
-                  <ArrowLeft size={15} /> Return to Sign In
-                </Link>
-              </div>
-            </form>
-          )}
+          <button type="button" onClick={() => navigate('/signin')} className="btn-3d-primary" style={{ width: '100%' }}>
+            <LogIn size={16} aria-hidden="true" />
+            <span>Go to Sign In Now</span>
+          </button>
         </div>
-      </div>
-    </div>
+      ) : (
+        <form onSubmit={handleReset} noValidate>
+          <Input
+            label="New Password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (errors.password) setErrors((prev) => ({ ...prev, password: null }));
+            }}
+            placeholder="Min 8 characters, letter, number, symbol"
+            icon={Lock}
+            error={errors.password}
+            endAdornment={
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--ws-text-muted)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            }
+            required
+          />
+
+          <PasswordCriteriaBox password={password} />
+
+          <Input
+            label="Confirm New Password"
+            name="confirmPassword"
+            type={showConfirmPassword ? 'text' : 'password'}
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: null }));
+            }}
+            placeholder="Re-enter your new password"
+            icon={Lock}
+            error={errors.confirmPassword}
+            endAdornment={
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--ws-text-muted)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+              >
+                {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            }
+            required
+          />
+
+          {confirmPassword.length > 0 && (
+            <div
+              style={{
+                fontSize: '0.78rem',
+                marginTop: '-0.35rem',
+                marginBottom: '1.25rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                color: passwordsMatch ? '#10b981' : '#ef4444',
+                fontWeight: 700,
+              }}
+            >
+              {passwordsMatch ? (
+                <>
+                  <Check size={14} color="#10b981" aria-hidden="true" />
+                  <span>Passwords match perfectly</span>
+                </>
+              ) : (
+                <>
+                  <X size={14} color="#ef4444" aria-hidden="true" />
+                  <span>Passwords do not match yet</span>
+                </>
+              )}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={!isCriteriaMet || !passwordsMatch || isLoading}
+            className="btn-3d-primary"
+            style={{ width: '100%', opacity: !isCriteriaMet || !passwordsMatch ? 0.6 : 1 }}
+          >
+            <Check size={16} aria-hidden="true" />
+            <span>{isLoading ? 'Updating...' : 'Reset Password & Continue'}</span>
+          </button>
+
+          <div style={{ textAlign: 'center', marginTop: '1.4rem' }}>
+            <Link
+              to="/signin"
+              style={{
+                fontSize: '0.85rem',
+                color: 'var(--ws-accent)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <ArrowLeft size={15} aria-hidden="true" /> Back to Sign In
+            </Link>
+          </div>
+        </form>
+      )}
+    </AuthShell>
   );
 }

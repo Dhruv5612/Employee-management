@@ -18,7 +18,7 @@ if (isBrowser) {
   }
 }
 
-export const authStorage = {
+const authStorage = {
   /**
    * Retrieve active authentication token from session
    */

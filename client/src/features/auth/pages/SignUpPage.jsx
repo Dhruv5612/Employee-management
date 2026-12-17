@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../services/authApi.js';
 import authStorage from '../../../services/authStorage.js';
-import Button from '../../../components/common/Button.jsx';
 import Input from '../../../components/common/Input.jsx';
 import Select from '../../../components/common/Select.jsx';
 import { useToast } from '../../../hooks/useToast.js';
+import AuthShell from '../components/AuthShell.jsx';
+import PasswordCriteriaBox from '../components/PasswordCriteriaBox.jsx';
 import {
   User,
   Mail,
@@ -15,18 +16,15 @@ import {
   Eye,
   EyeOff,
   Sparkles,
-  ShieldAlert,
   ArrowLeft,
   KeyRound,
   RefreshCw,
   CheckCircle2,
-  Check,
-  X,
 } from 'lucide-react';
 import { isDemoMode, setDemoMode } from '../../../services/apiClient.js';
 
 export default function SignUpPage() {
-  const [step, setStep] = useState('FORM'); // 'FORM' | 'OTP'
+  const [step, setStep] = useState('FORM');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -34,6 +32,8 @@ export default function SignUpPage() {
     password: '',
     confirmPassword: '',
     role: 'HR',
+    ageConsent: false,
+    termsConsent: false,
   });
   const [otp, setOtp] = useState('');
   const [otpEmail, setOtpEmail] = useState('');
@@ -51,15 +51,12 @@ export default function SignUpPage() {
   const navigate = useNavigate();
   const { success, error: toastError, info } = useToast();
 
-  // Password criteria indicators
   const pass = formData.password || '';
   const hasMinLength = pass.length >= 8;
   const hasAlphabet = /[a-zA-Z]/.test(pass);
   const hasNumber = /[0-9]/.test(pass);
   const hasSpecial = /[^a-zA-Z0-9]/.test(pass);
-  const isPasswordValid = hasMinLength && hasAlphabet && hasNumber && hasSpecial;
 
-  // Countdown timer for resend OTP
   useEffect(() => {
     let timer;
     if (step === 'OTP' && countdown > 0) {
@@ -95,13 +92,19 @@ export default function SignUpPage() {
     if (formData.password !== formData.confirmPassword) {
       errs.confirmPassword = 'Passwords do not match';
     }
+    if (!formData.ageConsent) {
+      errs.ageConsent = 'You must confirm you meet the minimum age requirement (16+)';
+    }
+    if (!formData.termsConsent) {
+      errs.termsConsent = 'Please accept the Terms of Service and Privacy Policy';
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
@@ -117,13 +120,14 @@ export default function SignUpPage() {
       password: 'Password@123',
       confirmPassword: 'Password@123',
       role: 'Viewer',
+      ageConsent: true,
+      termsConsent: true,
     });
     setErrors({});
     setErrorBanner('');
-    info('Sample registration fields populated with compliant password!');
+    info('Sample registration fields populated!');
   };
 
-  // Step 1: Request Signup OTP
   const handleRequestSignUpOtp = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -167,8 +171,8 @@ export default function SignUpPage() {
 
       if (err.response?.data?.errors) {
         const fieldErrors = {};
-        err.response.data.errors.forEach((e) => {
-          fieldErrors[e.field] = e.message;
+        err.response.data.errors.forEach((item) => {
+          fieldErrors[item.field] = item.message;
         });
         setErrors(fieldErrors);
       }
@@ -177,7 +181,6 @@ export default function SignUpPage() {
     }
   };
 
-  // Step 2: Verify Signup OTP
   const handleVerifySignupOtp = async (e) => {
     if (e) e.preventDefault();
     if (isLoading) return;
@@ -217,7 +220,6 @@ export default function SignUpPage() {
     }
   };
 
-  // Resend Signup OTP
   const handleResend = async () => {
     if (countdown > 0 || resending || isLoading) return;
     setResending(true);
@@ -259,532 +261,402 @@ export default function SignUpPage() {
   ];
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#0f172a',
-        padding: '2.5rem 1.5rem',
-        backgroundImage: 'radial-gradient(circle at 50% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 65%)',
-      }}
+    <AuthShell
+      icon={step === 'OTP' ? KeyRound : UserPlus}
+      iconTone={step === 'OTP' ? 'success' : 'primary'}
+      title={step === 'OTP' ? 'Verify Your Email' : 'Create Work Account'}
+      subtitle={
+        step === 'OTP'
+          ? 'Enter the 6-digit verification code to activate your account'
+          : 'Start managing employees and departments with zero hidden fees'
+      }
+      demoActive={demoActive}
+      onToggleMode={toggleMode}
+      errorBanner={errorBanner}
+      errorSubContent={
+        errorBanner && errorBanner.toLowerCase().includes('already') ? (
+          <div style={{ fontSize: '0.78rem', marginTop: '0.25rem' }}>
+            This email is already registered.{' '}
+            <Link to="/signin" style={{ color: 'var(--ws-accent)', fontWeight: 700, textDecoration: 'underline' }}>
+              Sign in here &rarr;
+            </Link>
+          </div>
+        ) : null
+      }
+      showcaseTag="Create Account"
+      showcaseHeadline="Launch Your Team Directory in Seconds"
+      showcaseDesc="Privacy-first registration with data minimization, age verification, and two-factor email OTP."
     >
-      <div style={{ width: '100%', maxWidth: '500px' }}>
-        {/* Back to Home Link */}
-        <div style={{ marginBottom: '1.25rem' }}>
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              color: '#94a3b8',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              textDecoration: 'none',
-              transition: 'color 0.2s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
-          >
-            <ArrowLeft size={16} />
-            <span>Back to Home</span>
-          </Link>
-        </div>
-
-        {/* Card Container */}
+      {step === 'OTP' && devOtp && (
         <div
-          className="card"
           style={{
-            width: '100%',
-            padding: '2.5rem 2rem',
-            boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.55)',
-            borderRadius: '1.25rem',
-            backgroundColor: '#ffffff',
+            padding: '0.75rem 0.9rem',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            border: '1px solid rgba(16, 185, 129, 0.3)',
+            borderRadius: '12px',
+            color: '#10b981',
+            fontSize: '0.82rem',
+            marginBottom: '1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.5rem',
           }}
         >
-          {/* Header */}
-          <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-            <div
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <CheckCircle2 size={16} aria-hidden="true" />
+            <span>
+              Demo / Safe Mode OTP: <strong style={{ letterSpacing: '1px' }}>{devOtp}</strong>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOtp(devOtp);
+              if (errors.otp) setErrors({});
+            }}
+            className="btn-3d-primary"
+            style={{ padding: '3px 9px', fontSize: '0.74rem', borderRadius: '6px', boxShadow: 'none' }}
+          >
+            Auto Fill
+          </button>
+        </div>
+      )}
+
+      {step === 'FORM' ? (
+        <>
+          <div style={{ textAlign: 'right', marginBottom: '0.75rem' }}>
+            <button
+              type="button"
+              onClick={handleQuickFill}
               style={{
-                width: '52px',
-                height: '52px',
-                borderRadius: '14px',
-                background:
-                  step === 'OTP'
-                    ? 'linear-gradient(135deg, #10b981, #059669)'
-                    : 'linear-gradient(135deg, #4f46e5, #4338ca)',
-                color: '#ffffff',
+                background: 'none',
+                border: 'none',
+                color: 'var(--ws-accent)',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow:
-                  step === 'OTP'
-                    ? '0 8px 16px rgba(16, 185, 129, 0.35)'
-                    : '0 8px 16px rgba(79, 70, 229, 0.35)',
-                marginBottom: '0.85rem',
-                transition: 'all 0.3s ease',
+                gap: '0.35rem',
               }}
+              title="Autofill valid registration fields for testing"
             >
-              {step === 'OTP' ? <KeyRound size={26} /> : <Sparkles size={28} />}
-            </div>
-            <h2 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.025em' }}>
-              {step === 'OTP' ? 'Gmail Approval' : 'Create Work Account'}
-            </h2>
-            <p style={{ fontSize: '0.875rem', color: '#64748b', marginTop: '0.25rem' }}>
-              {step === 'OTP'
-                ? 'Confirm your work email to finish registration'
-                : 'Sign up for enterprise workspace access'}
-            </p>
+              <Sparkles size={14} aria-hidden="true" />
+              <span>Quick Fill Demo Data</span>
+            </button>
           </div>
 
-          {errorBanner && (
-            <div
-              style={{
-                padding: '0.75rem 1rem',
-                backgroundColor: '#fef2f2',
-                border: '1px solid #fecaca',
-                borderRadius: '8px',
-                color: '#991b1b',
-                fontSize: '0.85rem',
-                marginBottom: '1.25rem',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '0.6rem',
-              }}
-            >
-              <ShieldAlert size={18} color="#dc2626" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
-              <div>
-                <div style={{ fontWeight: 600 }}>{errorBanner}</div>
-                {errorBanner.toLowerCase().includes('already') ? (
-                  <div style={{ fontSize: '0.775rem', marginTop: '0.25rem' }}>
-                    This email is already registered.{' '}
-                    <Link to="/login" style={{ color: '#4f46e5', fontWeight: 700 }}>
-                      Sign in with OTP here →
-                    </Link>
-                  </div>
-                ) : (
-                  <div style={{ fontSize: '0.775rem', color: '#b91c1c', marginTop: '0.2rem' }}>
-                    Please check the password requirements below.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          <form onSubmit={handleRequestSignUpOtp} noValidate>
+            <Input
+              label="Full Name"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              placeholder="e.g. Alex Rivera"
+              icon={User}
+              error={errors.name}
+              required
+            />
 
-          {/* Development / Safe Mode OTP Hint if email was skipped or simulated */}
-          {step === 'OTP' && devOtp && (
-            <div
-              style={{
-                padding: '0.65rem 0.85rem',
-                backgroundColor: '#ecfdf5',
-                border: '1px solid #a7f3d0',
-                borderRadius: '8px',
-                color: '#065f46',
-                fontSize: '0.8rem',
-                marginBottom: '1.25rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '0.5rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <CheckCircle2 size={16} color="#059669" />
-                <span>
-                  Demo / Safe Mode OTP: <strong style={{ letterSpacing: '1px' }}>{devOtp}</strong>
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setOtp(devOtp);
-                  if (errors.otp) setErrors({});
-                }}
-                style={{
-                  background: '#059669',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '4px',
-                  padding: '2px 8px',
-                  fontSize: '0.725rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                }}
-              >
-                Auto Fill
-              </button>
-            </div>
-          )}
+            <Input
+              label="Work Email"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="e.g. alex@company.com"
+              icon={Mail}
+              error={errors.email}
+              required
+            />
 
-          {step === 'FORM' ? (
-            /* --- STEP 1: REGISTRATION DETAILS --- */
-            <>
-              {/* Quick Fill Button */}
-              <div style={{ textAlign: 'right', marginBottom: '0.75rem' }}>
-                <button
-                  type="button"
-                  onClick={handleQuickFill}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#6366f1',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                  }}
-                  title="Autofill valid registration fields for testing"
-                >
-                  <Sparkles size={14} />
-                  <span>Quick Fill Demo Data</span>
-                </button>
-              </div>
+            <Input
+              label="Phone Number (Optional)"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="+1 (555) 000-0000"
+              icon={Phone}
+            />
 
-              <form onSubmit={handleRequestSignUpOtp} noValidate>
-                <Input
-                  label="Full Name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="e.g. Alex Rivera"
-                  icon={User}
-                  error={errors.name}
-                  required
-                />
+            <Select
+              label="Requested Role"
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              options={roleOptions}
+              placeholder="Select access role"
+            />
 
-                <Input
-                  label="Work Email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="e.g. alex@company.com"
-                  icon={Mail}
-                  error={errors.email}
-                  required
-                />
-
-                <Input
-                  label="Phone Number (Optional)"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="+1 (555) 000-0000"
-                  icon={Phone}
-                />
-
-                <Select
-                  label="Requested Role"
-                  name="role"
-                  value={formData.role}
-                  onChange={handleChange}
-                  options={roleOptions}
-                  placeholder="Select access role"
-                />
-
-                <div style={{ position: 'relative' }}>
-                  <Input
-                    label="Password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Min 8 chars, letter, number, symbol"
-                    icon={Lock}
-                    error={errors.password}
-                    endAdornment={
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: '#94a3b8',
-                          cursor: 'pointer',
-                          padding: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    }
-                    required
-                  />
-
-                  {/* Password Criteria Feedback Checklist */}
-                  <div
+            <div style={{ position: 'relative' }}>
+              <Input
+                label="Password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Min 8 chars, letter, number, symbol"
+                icon={Lock}
+                error={errors.password}
+                endAdornment={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
                     style={{
-                      backgroundColor: '#f8fafc',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      padding: '0.65rem 0.85rem',
-                      marginTop: '-0.35rem',
-                      marginBottom: '1rem',
-                      fontSize: '0.75rem',
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--ws-text-muted)',
+                      cursor: 'pointer',
+                      padding: '4px',
+                      display: 'flex',
+                      alignItems: 'center',
                     }}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    <div style={{ color: '#64748b', fontWeight: 600, marginBottom: '0.35rem' }}>
-                      Password must satisfy:
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.35rem' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          color: hasMinLength ? '#16a34a' : '#64748b',
-                          fontWeight: hasMinLength ? 600 : 400,
-                        }}
-                      >
-                        {hasMinLength ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                        <span>8+ characters</span>
-                      </div>
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                }
+                required
+              />
 
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          color: hasAlphabet ? '#16a34a' : '#64748b',
-                          fontWeight: hasAlphabet ? 600 : 400,
-                        }}
-                      >
-                        {hasAlphabet ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                        <span>Alphabet (letter)</span>
-                      </div>
+              <PasswordCriteriaBox password={pass} title="Password must satisfy:" />
+            </div>
 
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          color: hasNumber ? '#16a34a' : '#64748b',
-                          fontWeight: hasNumber ? 600 : 400,
-                        }}
-                      >
-                        {hasNumber ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                        <span>Number (0-9)</span>
-                      </div>
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          color: hasSpecial ? '#16a34a' : '#64748b',
-                          fontWeight: hasSpecial ? 600 : 400,
-                        }}
-                      >
-                        {hasSpecial ? <Check size={13} color="#16a34a" /> : <X size={13} color="#94a3b8" />}
-                        <span>Special char (!@#$)</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <Input
-                  label="Confirm Password"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Re-enter password"
-                  icon={Lock}
-                  error={errors.confirmPassword}
-                  endAdornment={
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#94a3b8',
-                        cursor: 'pointer',
-                        padding: '4px',
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}
-                      aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  }
-                  required
-                />
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  isLoading={isLoading}
-                  icon={UserPlus}
-                  id="btn-sign-up-submit"
-                  style={{ width: '100%', padding: '0.75rem', marginTop: '0.5rem' }}
-                >
-                  Continue with Gmail OTP
-                </Button>
-              </form>
-            </>
-          ) : (
-            /* --- STEP 2: GMAIL OTP VERIFICATION --- */
-            <form onSubmit={handleVerifySignupOtp} noValidate>
-              <div
-                style={{
-                  padding: '0.85rem 1rem',
-                  backgroundColor: '#f1f5f9',
-                  borderRadius: '10px',
-                  marginBottom: '1.25rem',
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                  {isDelivered
-                    ? 'A one-time approval code was sent to:'
-                    : 'Safe-mode verification (external email skipped) for:'}
-                </div>
-                <div style={{ fontSize: '0.925rem', fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
-                  {otpEmail}
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '1.25rem' }}>
-                <label
+            <Input
+              label="Confirm Password"
+              name="confirmPassword"
+              type={showConfirmPassword ? 'text' : 'password'}
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              placeholder="Re-enter password"
+              icon={Lock}
+              error={errors.confirmPassword}
+              endAdornment={
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    color: '#334155',
-                    marginBottom: '0.4rem',
-                    textAlign: 'center',
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--ws-text-muted)',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
                   }}
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
-                  6-Digit Verification Code
+                  {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              }
+              required
+            />
+
+            {/* Age & Policy Consents */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '0.35rem', marginBottom: '1rem' }}>
+              <div>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.8rem', color: 'var(--ws-text-secondary)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    name="ageConsent"
+                    checked={formData.ageConsent}
+                    onChange={handleChange}
+                    style={{ marginTop: '2px', flexShrink: 0 }}
+                  />
+                  <span>
+                    I confirm that I am at least <strong>16 years old</strong> (or the minimum legal age in my
+                    jurisdiction) and authorized to create an account.
+                  </span>
                 </label>
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={otp}
-                  autoFocus
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, '');
-                    setOtp(val);
-                    if (errors.otp) setErrors({});
-                  }}
-                  placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"
-                  style={{
-                    width: '100%',
-                    padding: '0.85rem 1rem',
-                    textAlign: 'center',
-                    fontSize: '1.75rem',
-                    fontWeight: 700,
-                    letterSpacing: '12px',
-                    fontFamily: 'monospace',
-                    borderRadius: '10px',
-                    border: errors.otp ? '2px solid #ef4444' : '2px solid #cbd5e1',
-                    outline: 'none',
-                    transition: 'border-color 0.2s',
-                    backgroundColor: '#fafafa',
-                  }}
-                />
-                {errors.otp && (
-                  <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.35rem', textAlign: 'center' }}>
-                    {errors.otp}
-                  </p>
+                {errors.ageConsent && (
+                  <span style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.2rem', display: 'block' }}>
+                    {errors.ageConsent}
+                  </span>
                 )}
               </div>
 
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={isLoading}
-                icon={CheckCircle2}
-                style={{
-                  width: '100%',
-                  padding: '0.8rem',
-                  backgroundColor: '#10b981',
-                  borderColor: '#10b981',
-                }}
-              >
-                Verify & Complete Registration
-              </Button>
-
-              {/* Resend & Back actions */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginTop: '1.25rem',
-                  fontSize: '0.8rem',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('FORM');
-                    setErrors({});
-                    setErrorBanner('');
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#64748b',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontWeight: 600,
-                    padding: 0,
-                  }}
-                >
-                  <ArrowLeft size={14} /> Back to Edit Details
-                </button>
-
-                <button
-                  type="button"
-                  disabled={countdown > 0 || resending}
-                  onClick={handleResend}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: countdown > 0 ? '#94a3b8' : '#4f46e5',
-                    cursor: countdown > 0 ? 'not-allowed' : 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontWeight: 600,
-                    padding: 0,
-                  }}
-                >
-                  <RefreshCw size={13} className={resending ? 'animate-spin' : ''} />
-                  {countdown > 0 ? `Resend code (${countdown}s)` : 'Resend code'}
-                </button>
+              <div>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.8rem', color: 'var(--ws-text-secondary)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    name="termsConsent"
+                    checked={formData.termsConsent}
+                    onChange={handleChange}
+                    style={{ marginTop: '2px', flexShrink: 0 }}
+                  />
+                  <span>
+                    I agree to the{' '}
+                    <Link to="/terms-of-service" style={{ color: 'var(--ws-accent)', fontWeight: 700, textDecoration: 'underline' }}>
+                      Terms of Service
+                    </Link>{' '}
+                    and{' '}
+                    <Link to="/privacy-policy" style={{ color: 'var(--ws-accent)', fontWeight: 700, textDecoration: 'underline' }}>
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+                {errors.termsConsent && (
+                  <span style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.2rem', display: 'block' }}>
+                    {errors.termsConsent}
+                  </span>
+                )}
               </div>
-            </form>
-          )}
+            </div>
 
-          {step === 'FORM' && (
-            <div style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.85rem', color: '#64748b' }}>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="btn-3d-primary"
+              id="btn-sign-up-submit"
+              style={{ width: '100%' }}
+            >
+              <UserPlus size={16} aria-hidden="true" />
+              <span>{isLoading ? 'Sending Code...' : 'Continue with Gmail OTP'}</span>
+            </button>
+
+            <div style={{ textAlign: 'center', marginTop: '1.35rem', fontSize: '0.86rem', color: 'var(--ws-text-muted)' }}>
               Already have an account?{' '}
-              <Link to="/login" style={{ fontWeight: 700, color: '#4f46e5' }}>
-                Sign In
+              <Link to="/signin" style={{ fontWeight: 700, color: 'var(--ws-accent)', textDecoration: 'underline' }}>
+                Sign in
               </Link>
             </div>
-          )}
-        </div>
+          </form>
+        </>
+      ) : (
+        <form onSubmit={handleVerifySignupOtp} noValidate>
+          <div
+            style={{
+              padding: '0.9rem 1rem',
+              backgroundColor: 'var(--ws-bg-subtle)',
+              border: '1px solid var(--ws-border)',
+              borderRadius: '12px',
+              marginBottom: '1.25rem',
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: '0.8rem', color: 'var(--ws-text-muted)' }}>
+              {isDelivered
+                ? 'A one-time approval code was sent to:'
+                : 'Safe-mode verification (external email skipped) for:'}
+            </div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--ws-text)', marginTop: '2px' }}>
+              {otpEmail}
+            </div>
+          </div>
 
-        {/* Footer info */}
-        <div style={{ textAlign: 'center', marginTop: '1.5rem', color: '#64748b', fontSize: '0.8rem' }}>
-          &copy; {new Date().getFullYear()} EmployeeHub Enterprise. All rights reserved.
-        </div>
-      </div>
-    </div>
+          <div style={{ marginBottom: '1.25rem' }}>
+            <label
+              htmlFor="signup-otp-input"
+              style={{
+                display: 'block',
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                color: 'var(--ws-text-secondary)',
+                marginBottom: '0.45rem',
+                textAlign: 'center',
+              }}
+            >
+              6-Digit Verification Code
+            </label>
+            <input
+              id="signup-otp-input"
+              type="text"
+              maxLength={6}
+              value={otp}
+              autoFocus
+              onChange={(e) => {
+                const val = e.target.value.replace(/\D/g, '');
+                setOtp(val);
+                if (errors.otp) setErrors({});
+              }}
+              placeholder="••••••"
+              className="ws-input"
+              style={{
+                textAlign: 'center',
+                fontSize: '1.75rem',
+                fontWeight: 800,
+                letterSpacing: '12px',
+                fontFamily: 'monospace',
+                borderWidth: '2px',
+                borderColor: errors.otp ? '#ef4444' : undefined,
+              }}
+            />
+            {errors.otp && (
+              <p style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: '0.35rem', textAlign: 'center' }}>
+                {errors.otp}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="btn-3d-primary"
+            style={{
+              width: '100%',
+              background: 'linear-gradient(135deg, #10b981, #059669)',
+              boxShadow: '0 5px 0 #047857, 0 12px 24px -6px rgba(16, 185, 129, 0.45)',
+            }}
+          >
+            <CheckCircle2 size={16} aria-hidden="true" />
+            <span>{isLoading ? 'Verifying...' : 'Verify & Complete Registration'}</span>
+          </button>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginTop: '1.25rem',
+              fontSize: '0.82rem',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setStep('FORM');
+                setErrors({});
+                setErrorBanner('');
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--ws-text-muted)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontWeight: 700,
+                padding: 0,
+              }}
+            >
+              <ArrowLeft size={14} aria-hidden="true" /> Edit Details
+            </button>
+
+            <button
+              type="button"
+              disabled={countdown > 0 || resending}
+              onClick={handleResend}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: countdown > 0 ? 'var(--ws-text-muted)' : 'var(--ws-accent)',
+                cursor: countdown > 0 ? 'not-allowed' : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontWeight: 700,
+                padding: 0,
+              }}
+            >
+              <RefreshCw size={13} className={resending ? 'animate-spin' : ''} aria-hidden="true" />
+              {countdown > 0 ? `Resend code (${countdown}s)` : 'Resend code'}
+            </button>
+          </div>
+        </form>
+      )}
+    </AuthShell>
   );
 }

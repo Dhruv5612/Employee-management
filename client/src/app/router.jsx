@@ -11,6 +11,12 @@ import AppLayout from '../components/layout/AppLayout.jsx';
 import HomePage from '../features/public/pages/HomePage.jsx';
 import AboutUsPage from '../features/public/pages/AboutUsPage.jsx';
 import ContactUsPage from '../features/public/pages/ContactUsPage.jsx';
+import PrivacyPolicyPage from '../features/public/pages/PrivacyPolicyPage.jsx';
+import TermsOfServicePage from '../features/public/pages/TermsOfServicePage.jsx';
+import CookiePolicyPage from '../features/public/pages/CookiePolicyPage.jsx';
+import RefundPolicyPage from '../features/public/pages/RefundPolicyPage.jsx';
+import DataDeletionPage from '../features/public/pages/DataDeletionPage.jsx';
+import UnsubscribePage from '../features/public/pages/UnsubscribePage.jsx';
 
 // Auth Pages (Public)
 import LoginPage from '../features/auth/pages/LoginPage.jsx';
@@ -49,6 +55,16 @@ export const router = createBrowserRouter([
       { path: '/home', element: <HomePage /> },
       { path: '/about', element: <AboutUsPage /> },
       { path: '/contact', element: <ContactUsPage /> },
+      { path: '/privacy', element: <PrivacyPolicyPage /> },
+      { path: '/privacy-policy', element: <PrivacyPolicyPage /> },
+      { path: '/terms', element: <TermsOfServicePage /> },
+      { path: '/terms-of-service', element: <TermsOfServicePage /> },
+      { path: '/cookies', element: <CookiePolicyPage /> },
+      { path: '/cookie-policy', element: <CookiePolicyPage /> },
+      { path: '/refund-policy', element: <RefundPolicyPage /> },
+      { path: '/refunds', element: <RefundPolicyPage /> },
+      { path: '/data-deletion', element: <DataDeletionPage /> },
+      { path: '/unsubscribe', element: <UnsubscribePage /> },
     ],
   },
 

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-export const USER_ROLES = ['Admin', 'HR', 'Viewer'];
+const USER_ROLES = ['Admin', 'HR', 'Viewer'];
 
 const userSchema = new mongoose.Schema(
   {
@@ -77,4 +77,3 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 };
 
 export const User = mongoose.model('User', userSchema);
-export default User;

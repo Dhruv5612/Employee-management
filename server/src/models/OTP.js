@@ -38,5 +38,4 @@ otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 otpSchema.index({ email: 1, purpose: 1 });
 
 export const OTP = mongoose.model('OTP', otpSchema);
-export default OTP;
 

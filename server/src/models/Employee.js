@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const EMPLOYMENT_STATUSES = ['Active', 'Inactive', 'On Leave'];
+const EMPLOYMENT_STATUSES = ['Active', 'Inactive', 'On Leave'];
 
 const employeeSchema = new mongoose.Schema(
   {
@@ -73,4 +73,3 @@ employeeSchema.index({ fullName: 1 });
 employeeSchema.index({ joiningDate: -1 });
 
 export const Employee = mongoose.model('Employee', employeeSchema);
-export default Employee;

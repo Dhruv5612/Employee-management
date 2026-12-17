@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useOutletContext, useNavigate } from 'react-router-dom';
+import { useOutletContext, useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../../auth/services/authApi.js';
 import Button from '../../../components/common/Button.jsx';
 import Input from '../../../components/common/Input.jsx';
@@ -13,6 +13,7 @@ import {
   LogOut,
   Save,
   Check,
+  Trash2,
 } from 'lucide-react';
 
 export default function SettingsPage() {
@@ -34,6 +35,8 @@ export default function SettingsPage() {
     compactView: user?.preferences?.compactView ?? false,
   });
   const [prefLoading, setPrefLoading] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
@@ -77,6 +80,19 @@ export default function SettingsPage() {
   const handleSignOut = async () => {
     await authApi.logout();
     navigate('/');
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleteLoading(true);
+    try {
+      await authApi.deleteMyAccount();
+      success('Your account and personal data have been deleted.');
+      navigate('/');
+    } catch (err) {
+      toastError(err.response?.data?.message || err.message || 'Failed to delete account');
+    } finally {
+      setDeleteLoading(false);
+    }
   };
 
   return (
@@ -258,6 +274,42 @@ export default function SettingsPage() {
           <Button variant="danger" icon={LogOut} onClick={handleSignOut}>
             Sign Out of Workspace
           </Button>
+        </div>
+
+        {/* Privacy & Data Deletion */}
+        <div className="card" style={{ padding: '1.75rem', border: '1px solid #fecaca' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.85rem' }}>
+            <Shield size={20} color="#dc2626" aria-hidden="true" />
+            <div>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Privacy &amp; Data Deletion</h3>
+              <p style={{ fontSize: '0.825rem', color: '#64748b' }}>
+                Permanently delete your account and associated personal data
+              </p>
+            </div>
+          </div>
+
+          <p style={{ fontSize: '0.875rem', color: '#475569', marginBottom: '1rem', lineHeight: 1.55 }}>
+            In accordance with our{' '}
+            <Link to="/privacy-policy" style={{ color: '#4f46e5', textDecoration: 'underline' }}>
+              Privacy Policy
+            </Link>
+            , you may permanently delete your account at any time. This action cannot be undone.
+          </p>
+
+          {confirmDeleteOpen ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem' }}>
+              <Button variant="danger" icon={Trash2} onClick={handleDeleteAccount} isLoading={deleteLoading}>
+                Confirm Permanent Deletion
+              </Button>
+              <Button variant="secondary" onClick={() => setConfirmDeleteOpen(false)} disabled={deleteLoading}>
+                Cancel
+              </Button>
+            </div>
+          ) : (
+            <Button variant="danger" icon={Trash2} onClick={() => setConfirmDeleteOpen(true)}>
+              Delete My Account &amp; Data
+            </Button>
+          )}
         </div>
       </div>
     </div>

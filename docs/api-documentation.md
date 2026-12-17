@@ -153,3 +153,37 @@ Returns department-wise distribution including departments with 0 assigned staff
 
 ### GET `/dashboard/status`
 Returns status breakdown for charts.
+
+---
+
+## 5. Reports Endpoints
+
+### POST `/reports/insights`
+Generates an AI executive briefing for the filtered workforce report through the Respan hosted
+gateway (`https://api.respan.ai/api`, OpenAI-compatible chat completions). Requires the `Admin` or
+`HR` role and a server-side `RESPAN_API_KEY` (see `server/.env.example`). When the key is absent the
+endpoint returns HTTP 503 and the rest of the application keeps working.
+
+The model defaults to `gpt-5.5`; override it with `RESPAN_MODEL`, and set `RESPAN_BASE_URL` only for
+a Respan Enterprise endpoint.
+
+**Request Body** (optional, same filters as the report summary):
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `department` | string | Department ObjectId |
+| `status` | string | `Active`, `Inactive`, or `On Leave` |
+| `startDate` / `endDate` | date | Joining date range |
+
+**Success Response (200 OK)**:
+```json
+{
+  "success": true,
+  "data": {
+    "insight": "Headcount is concentrated in Engineering (42 of 68 employees)...",
+    "model": "gpt-5.5",
+    "usage": { "prompt_tokens": 141, "completion_tokens": 96, "total_tokens": 237 },
+    "respanLogId": "log_abc123"
+  }
+}
+```

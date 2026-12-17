@@ -16,6 +16,9 @@ build/
 *.env
 server/.env
 client/.env
+# Sample env files stay tracked so contributors can copy them
+!.env.example
+!**/.env.example
 
 # Local DB & Temp
 .mongomem/

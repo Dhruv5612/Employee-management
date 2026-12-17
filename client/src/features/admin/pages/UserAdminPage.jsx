@@ -494,219 +494,125 @@ export default function UserAdminPage() {
           marginBottom: '2rem',
         }}
       >
-        {/* Card 1: Total Squad */}
-        <div
-          className="bento-card"
-          onClick={() => setSelectedRoleFilter('ALL')}
-          style={{
-            padding: '1.35rem 1.4rem',
-            cursor: 'pointer',
-            borderColor: selectedRoleFilter === 'ALL' ? '#6366f1' : undefined,
-            backgroundColor: selectedRoleFilter === 'ALL' ? '#f8faff' : '#ffffff',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Total Accounts
-              </span>
-              <div style={{ fontSize: '2.25rem', fontWeight: 900, color: '#0f172a', lineHeight: 1.1, marginTop: '0.35rem' }}>
-                {totalCount}
+        {[
+          {
+            filterKey: 'ALL',
+            label: 'Total Accounts',
+            value: totalCount,
+            borderColor: '#6366f1',
+            activeBg: '#f8faff',
+            iconBg: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%)',
+            iconColor: '#6366f1',
+            Icon: Users,
+            badgeBg: '#eef2ff',
+            badgeColor: '#4f46e5',
+            badgeText: '🔥 The Full Squad',
+            subText: '100% indexed',
+          },
+          {
+            filterKey: 'ACTIVE',
+            label: 'Active Operators',
+            value: activeCount,
+            borderColor: '#10b981',
+            activeBg: '#f0fdf4',
+            iconBg: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%)',
+            iconColor: '#10b981',
+            Icon: Zap,
+            badgeBg: '#ecfdf5',
+            badgeColor: '#059669',
+            badgeText: 'Live & Active',
+            showPulse: true,
+            subText: totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% active` : '100%',
+          },
+          {
+            filterKey: 'Admin',
+            label: 'Super Admins',
+            value: adminCount,
+            borderColor: '#8b5cf6',
+            activeBg: '#faf5ff',
+            iconBg: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(236, 72, 153, 0.15) 100%)',
+            iconColor: '#8b5cf6',
+            Icon: Crown,
+            badgeBg: '#f3e8ff',
+            badgeColor: '#7e22ce',
+            badgeText: '👑 Full Root Access',
+            subText: 'Strict Zero-Trust',
+          },
+          {
+            filterKey: 'HR',
+            label: 'People & HR Ops',
+            value: hrCount,
+            borderColor: '#f59e0b',
+            activeBg: '#fffbeb',
+            iconBg: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(239, 68, 68, 0.15) 100%)',
+            iconColor: '#f59e0b',
+            Icon: Sparkles,
+            badgeBg: '#fef3c7',
+            badgeColor: '#b45309',
+            badgeText: '✨ Staff & Dept Ops',
+            subText: `${viewerCount} viewers`,
+          },
+        ].map((card) => {
+          const isSelected = selectedRoleFilter === card.filterKey;
+          const CardIcon = card.Icon;
+          return (
+            <div
+              key={card.filterKey}
+              className="bento-card"
+              onClick={() => setSelectedRoleFilter(card.filterKey)}
+              style={{
+                padding: '1.35rem 1.4rem',
+                cursor: 'pointer',
+                borderColor: isSelected ? card.borderColor : undefined,
+                backgroundColor: isSelected ? card.activeBg : '#ffffff',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    {card.label}
+                  </span>
+                  <div style={{ fontSize: '2.25rem', fontWeight: 900, color: '#0f172a', lineHeight: 1.1, marginTop: '0.35rem' }}>
+                    {card.value}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    width: '46px',
+                    height: '46px',
+                    borderRadius: '14px',
+                    background: card.iconBg,
+                    color: card.iconColor,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <CardIcon size={22} />
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.85rem' }}>
+                <span
+                  style={{
+                    backgroundColor: card.badgeBg,
+                    color: card.badgeColor,
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.725rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                  }}
+                >
+                  {card.showPulse && <span className="pulse-dot online" />}
+                  <span>{card.badgeText}</span>
+                </span>
+                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{card.subText}</span>
               </div>
             </div>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%)',
-                color: '#6366f1',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Users size={22} />
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.85rem' }}>
-            <span
-              style={{
-                backgroundColor: '#eef2ff',
-                color: '#4f46e5',
-                padding: '0.2rem 0.55rem',
-                borderRadius: '9999px',
-                fontSize: '0.725rem',
-                fontWeight: 700,
-              }}
-            >
-              🔥 The Full Squad
-            </span>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>100% indexed</span>
-          </div>
-        </div>
-
-        {/* Card 2: Active Operators */}
-        <div
-          className="bento-card"
-          onClick={() => setSelectedRoleFilter('ACTIVE')}
-          style={{
-            padding: '1.35rem 1.4rem',
-            cursor: 'pointer',
-            borderColor: selectedRoleFilter === 'ACTIVE' ? '#10b981' : undefined,
-            backgroundColor: selectedRoleFilter === 'ACTIVE' ? '#f0fdf4' : '#ffffff',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Active Operators
-              </span>
-              <div style={{ fontSize: '2.25rem', fontWeight: 900, color: '#0f172a', lineHeight: 1.1, marginTop: '0.35rem' }}>
-                {activeCount}
-              </div>
-            </div>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%)',
-                color: '#10b981',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Zap size={22} />
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.85rem' }}>
-            <span
-              style={{
-                backgroundColor: '#ecfdf5',
-                color: '#059669',
-                padding: '0.2rem 0.55rem',
-                borderRadius: '9999px',
-                fontSize: '0.725rem',
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-              }}
-            >
-              <span className="pulse-dot online" />
-              <span>Live & Active</span>
-            </span>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-              {totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% uptime` : '100%'}
-            </span>
-          </div>
-        </div>
-
-        {/* Card 3: Administrators */}
-        <div
-          className="bento-card"
-          onClick={() => setSelectedRoleFilter('Admin')}
-          style={{
-            padding: '1.35rem 1.4rem',
-            cursor: 'pointer',
-            borderColor: selectedRoleFilter === 'Admin' ? '#8b5cf6' : undefined,
-            backgroundColor: selectedRoleFilter === 'Admin' ? '#faf5ff' : '#ffffff',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Super Admins
-              </span>
-              <div style={{ fontSize: '2.25rem', fontWeight: 900, color: '#0f172a', lineHeight: 1.1, marginTop: '0.35rem' }}>
-                {adminCount}
-              </div>
-            </div>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(236, 72, 153, 0.15) 100%)',
-                color: '#8b5cf6',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Crown size={22} />
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.85rem' }}>
-            <span
-              style={{
-                backgroundColor: '#f3e8ff',
-                color: '#7e22ce',
-                padding: '0.2rem 0.55rem',
-                borderRadius: '9999px',
-                fontSize: '0.725rem',
-                fontWeight: 700,
-              }}
-            >
-              👑 Full Root Access
-            </span>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Strict Zero-Trust</span>
-          </div>
-        </div>
-
-        {/* Card 4: HR & People Ops */}
-        <div
-          className="bento-card"
-          onClick={() => setSelectedRoleFilter('HR')}
-          style={{
-            padding: '1.35rem 1.4rem',
-            cursor: 'pointer',
-            borderColor: selectedRoleFilter === 'HR' ? '#f59e0b' : undefined,
-            backgroundColor: selectedRoleFilter === 'HR' ? '#fffbeb' : '#ffffff',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                People & HR Ops
-              </span>
-              <div style={{ fontSize: '2.25rem', fontWeight: 900, color: '#0f172a', lineHeight: 1.1, marginTop: '0.35rem' }}>
-                {hrCount}
-              </div>
-            </div>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(239, 68, 68, 0.15) 100%)',
-                color: '#f59e0b',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Sparkles size={22} />
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.85rem' }}>
-            <span
-              style={{
-                backgroundColor: '#fef3c7',
-                color: '#b45309',
-                padding: '0.2rem 0.55rem',
-                borderRadius: '9999px',
-                fontSize: '0.725rem',
-                fontWeight: 700,
-              }}
-            >
-              ✨ Staff & Dept Ops
-            </span>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{viewerCount} viewers</span>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* ========================================================================= */}

@@ -83,5 +83,4 @@ const leaveRequestSchema = new mongoose.Schema(
 leaveRequestSchema.index({ status: 1, createdAt: -1 });
 
 export const LeaveRequest = mongoose.model('LeaveRequest', leaveRequestSchema);
-export default LeaveRequest;
 

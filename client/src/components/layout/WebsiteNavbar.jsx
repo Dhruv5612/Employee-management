@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Sparkles, Menu, X, LogIn, UserPlus } from 'lucide-react';
+import ThemeToggle from '../common/ThemeToggle.jsx';
 
 export default function WebsiteNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  // Close mobile menu on route change
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
@@ -14,10 +14,10 @@ export default function WebsiteNavbar() {
   return (
     <header className="website-header">
       <div className="website-nav-container">
-        {/* Brand Logo: Always links to Home */}
+        {/* Brand Logo */}
         <Link to="/" className="website-brand" id="brand-logo-link">
           <div className="website-brand-logo">
-            <Sparkles size={22} />
+            <Sparkles size={20} aria-hidden="true" />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span className="website-brand-text">EmployeeHub</span>
@@ -25,8 +25,8 @@ export default function WebsiteNavbar() {
           </div>
         </Link>
 
-        {/* Desktop Navigation Links */}
-        <nav>
+        {/* Desktop Floating Pill Navigation */}
+        <nav aria-label="Main navigation">
           <ul className="website-nav-links">
             <li>
               <NavLink
@@ -64,62 +64,52 @@ export default function WebsiteNavbar() {
           </ul>
         </nav>
 
-        {/* Action Buttons: Always display Sign In and Sign Up - never switch to Go to Dashboard */}
-        <div className="website-nav-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+        {/* Action Buttons + Theme Switcher */}
+        <div className="website-nav-actions">
+          <ThemeToggle />
           <Link
             to="/signin"
             id="nav-btn-signin"
-            className="btn btn-outline"
-            style={{
-              color: '#e2e8f0',
-              borderColor: 'rgba(255, 255, 255, 0.2)',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              padding: '0.55rem 1.15rem',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              fontSize: '0.9rem',
-              fontWeight: 600,
-            }}
+            className="btn-3d-secondary"
+            style={{ padding: '0.52rem 1.05rem', fontSize: '0.86rem', borderRadius: '12px' }}
           >
-            <LogIn size={15} />
+            <LogIn size={15} aria-hidden="true" />
             <span>Sign In</span>
           </Link>
           <Link
             to="/signup"
             id="nav-btn-signup"
-            className="btn btn-primary"
-            style={{
-              background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
-              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
-              padding: '0.55rem 1.25rem',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              fontSize: '0.9rem',
-              fontWeight: 600,
-            }}
+            className="btn-3d-primary"
+            style={{ padding: '0.52rem 1.15rem', fontSize: '0.86rem', borderRadius: '12px' }}
           >
-            <UserPlus size={15} />
+            <UserPlus size={15} aria-hidden="true" />
             <span>Sign Up</span>
           </Link>
         </div>
 
-        {/* Mobile Hamburger Toggle */}
-        <button
-          type="button"
-          className="website-mobile-toggle"
-          id="mobile-nav-toggle-btn"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle navigation menu"
-        >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        {/* Mobile Controls */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} className="website-mobile-controls">
+          <button
+            type="button"
+            className="website-mobile-toggle"
+            id="mobile-nav-toggle-btn"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
         <div className="website-mobile-drawer" id="mobile-nav-drawer">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '0.35rem' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ws-text-muted)' }}>Appearance</span>
+            <ThemeToggle />
+          </div>
+
           <NavLink
             to="/"
             end
@@ -150,23 +140,23 @@ export default function WebsiteNavbar() {
             Contact Us
           </NavLink>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.75rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '0.5rem' }}>
             <Link
               to="/signin"
-              className="btn btn-secondary"
+              className="btn-3d-secondary"
               onClick={() => setIsMobileMenuOpen(false)}
-              style={{ width: '100%', justifyContent: 'center' }}
+              style={{ width: '100%' }}
             >
-              <LogIn size={16} />
+              <LogIn size={16} aria-hidden="true" />
               <span>Sign In</span>
             </Link>
             <Link
               to="/signup"
-              className="btn btn-primary"
+              className="btn-3d-primary"
               onClick={() => setIsMobileMenuOpen(false)}
-              style={{ width: '100%', justifyContent: 'center' }}
+              style={{ width: '100%' }}
             >
-              <UserPlus size={16} />
+              <UserPlus size={16} aria-hidden="true" />
               <span>Create Account (Sign Up)</span>
             </Link>
           </div>

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { authApi } from '../services/authApi.js';
-import Button from '../../../components/common/Button.jsx';
 import Input from '../../../components/common/Input.jsx';
 import Loader from '../../../components/common/Loader.jsx';
+import AuthShell from '../components/AuthShell.jsx';
 import { CheckCircle2, AlertCircle, ArrowLeft, MailCheck } from 'lucide-react';
 
 export default function VerifyEmailPage() {
@@ -12,7 +12,7 @@ export default function VerifyEmailPage() {
 
   const [inputToken, setInputToken] = useState(token || '');
   const [loading, setLoading] = useState(Boolean(token));
-  const [status, setStatus] = useState(null); // 'success' | 'error' | null
+  const [status, setStatus] = useState(null);
   const [message, setMessage] = useState('');
 
   const executeVerification = async (verifyToken) => {
@@ -37,24 +37,27 @@ export default function VerifyEmailPage() {
   }, [token]);
 
   return (
-    <div>
-      <div style={{ marginBottom: '1.5rem', textAlign: 'center' }}>
-        <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a' }}>Email Verification</h3>
-        <p style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '0.2rem' }}>
-          Confirm your corporate email address
-        </p>
-      </div>
-
+    <AuthShell
+      icon={status === 'success' ? CheckCircle2 : MailCheck}
+      iconTone={status === 'success' ? 'success' : 'primary'}
+      title="Email Verification"
+      subtitle="Confirm your corporate email address"
+      backTo="/signin"
+      backLabel="Back to Sign In"
+      showcaseTag="Email Confirmation"
+      showcaseHeadline="Verify Your Workspace Email"
+      showcaseDesc="Confirming your email protects your account and enables secure two-factor authentication."
+    >
       {loading ? (
         <Loader message="Verifying authentication token..." />
       ) : status === 'success' ? (
-        <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
+        <div style={{ textAlign: 'center', padding: '1rem 0' }}>
           <div
             style={{
               width: '60px',
               height: '60px',
               borderRadius: '50%',
-              backgroundColor: '#ecfdf5',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
               color: '#10b981',
               display: 'inline-flex',
               alignItems: 'center',
@@ -62,28 +65,26 @@ export default function VerifyEmailPage() {
               marginBottom: '1rem',
             }}
           >
-            <CheckCircle2 size={34} />
+            <CheckCircle2 size={32} aria-hidden="true" />
           </div>
-          <h4 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#065f46', marginBottom: '0.5rem' }}>
+          <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#10b981', marginBottom: '0.5rem' }}>
             Verified Successfully
-          </h4>
-          <p style={{ fontSize: '0.9rem', color: '#475569', marginBottom: '1.75rem' }}>
+          </h3>
+          <p style={{ fontSize: '0.92rem', color: 'var(--ws-text-secondary)', marginBottom: '1.5rem' }}>
             {message}
           </p>
-          <Link to="/signin">
-            <Button variant="primary" style={{ width: '100%' }}>
-              Proceed to Sign In
-            </Button>
+          <Link to="/signin" className="btn-3d-primary" style={{ width: '100%' }}>
+            Proceed to Sign In
           </Link>
         </div>
       ) : status === 'error' ? (
-        <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
+        <div style={{ textAlign: 'center', padding: '1rem 0' }}>
           <div
             style={{
               width: '60px',
               height: '60px',
               borderRadius: '50%',
-              backgroundColor: '#fef2f2',
+              backgroundColor: 'rgba(239, 68, 68, 0.14)',
               color: '#ef4444',
               display: 'inline-flex',
               alignItems: 'center',
@@ -91,18 +92,17 @@ export default function VerifyEmailPage() {
               marginBottom: '1rem',
             }}
           >
-            <AlertCircle size={34} />
+            <AlertCircle size={32} aria-hidden="true" />
           </div>
-          <h4 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#991b1b', marginBottom: '0.5rem' }}>
+          <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#ef4444', marginBottom: '0.5rem' }}>
             Verification Problem
-          </h4>
-          <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '1.75rem' }}>
+          </h3>
+          <p style={{ fontSize: '0.92rem', color: 'var(--ws-text-secondary)', marginBottom: '1.5rem' }}>
             {message}
           </p>
-          <Link to="/signin">
-            <Button variant="outline" icon={ArrowLeft} style={{ width: '100%' }}>
-              Back to Sign In
-            </Button>
+          <Link to="/signin" className="btn-3d-secondary" style={{ width: '100%' }}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Back to Sign In</span>
           </Link>
         </div>
       ) : (
@@ -121,31 +121,27 @@ export default function VerifyEmailPage() {
             required
           />
 
-          <Button
-            type="submit"
-            variant="primary"
-            style={{ width: '100%', padding: '0.75rem', marginTop: '0.5rem' }}
-          >
+          <button type="submit" className="btn-3d-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
             Verify Email
-          </Button>
+          </button>
 
-          <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '1.4rem' }}>
             <Link
               to="/signin"
               style={{
                 fontSize: '0.85rem',
-                color: '#64748b',
+                color: 'var(--ws-accent)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.35rem',
-                fontWeight: 600,
+                fontWeight: 700,
               }}
             >
-              <ArrowLeft size={16} /> Return to Sign In
+              <ArrowLeft size={15} aria-hidden="true" /> Return to Sign In
             </Link>
           </div>
         </form>
       )}
-    </div>
+    </AuthShell>
   );
 }

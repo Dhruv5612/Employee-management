@@ -17,6 +17,9 @@ import {
   listUsers,
   updateUserRole,
   deleteUser,
+  deleteMyAccount,
+  unsubscribeEmails,
+  requestDataDeletion,
 } from '../controllers/authController.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
@@ -58,9 +61,12 @@ router.post('/forgot-password', validateRequest(forgotPasswordSchema), forgotPas
 router.post('/reset-password/:token', validateRequest(resetPasswordSchema), resetPassword);
 router.get('/verify-email', verifyEmail);
 router.post('/verify-email', verifyEmail);
+router.post('/unsubscribe', unsubscribeEmails);
+router.post('/data-deletion-request', requestDataDeletion);
 
 // Authenticated user profile & settings routes
 router.get('/me', authenticate, getMe);
+router.delete('/me', authenticate, deleteMyAccount);
 router.patch('/profile', authenticate, validateRequest(updateProfileSchema), updateProfile);
 router.post('/change-password', authenticate, validateRequest(changePasswordSchema), changePassword);
 

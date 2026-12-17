@@ -8,41 +8,38 @@ import {
   Users,
   Award,
   Globe,
-  ArrowRight,
   UserPlus,
   Mail,
-  Linkedin,
-  Twitter,
-  CheckCircle,
 } from 'lucide-react';
+import { Tilt3DCard, MotionReveal } from '../../../components/common/Motion3D.jsx';
 
 export default function AboutUsPage() {
   const leadership = [
     {
       name: 'Sarah Jenkins',
       title: 'Co-Founder & CEO',
-      bio: 'Former VP of People Operations with 14+ years scaling tech workforces from 20 to 2,000+ employees.',
+      bio: 'People Operations leader focused on scaling distributed teams with transparent workflows.',
       initials: 'SJ',
       bg: 'linear-gradient(135deg, #6366f1, #4f46e5)',
     },
     {
       name: 'David Kim',
       title: 'Co-Founder & CTO',
-      bio: 'Distributed systems architect with deep expertise in enterprise data compliance, auditability, and speed.',
+      bio: 'Distributed systems architect focused on role-based security, auditability, and speed.',
       initials: 'DK',
       bg: 'linear-gradient(135deg, #06b6d4, #0284c7)',
     },
     {
       name: 'Elena Rostova',
       title: 'Head of People & Culture',
-      bio: 'Passionate workforce strategist advocating for human-first HR policies, transparent compensation, and fair growth.',
+      bio: 'Workforce strategist advocating for clear HR policies, privacy by design, and fair growth.',
       initials: 'ER',
       bg: 'linear-gradient(135deg, #ec4899, #be185d)',
     },
     {
       name: 'Marcus Vance',
       title: 'VP of Product Experience',
-      bio: 'Enterprise product leader dedicated to removing cognitive overhead and crafting delightful, snappy interfaces.',
+      bio: 'Product designer dedicated to removing cognitive overhead and crafting responsive interfaces.',
       initials: 'MV',
       bg: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
     },
@@ -52,318 +49,265 @@ export default function AboutUsPage() {
     {
       year: '2023',
       title: 'The Prototype',
-      desc: 'Built our initial employee directory for 5 fast-growing tech companies tired of clunky legacy HR software.',
+      desc: 'Built our initial employee directory to replace fragmented spreadsheets with a clean workspace.',
     },
     {
       year: '2024',
-      title: 'Enterprise RBAC & Audits',
-      desc: 'Launched tamper-evident audit logging, granular role permissions (Admin, HR, Viewer), and department trees.',
+      title: 'RBAC & Activity Audits',
+      desc: 'Launched granular role permissions (Admin, HR, Viewer), audit logging, and department trees.',
     },
     {
       year: '2025',
-      title: 'Global Scale',
-      desc: 'Crossed 15,000+ managed profiles across 12 countries, achieving 99.98% uptime and SOC-2 certification.',
+      title: 'Reporting & Analytics',
+      desc: 'Expanded the platform with department headcount analytics, attendance tracking, and CSV exports.',
     },
     {
       year: '2026',
       title: 'Version 2.4 Launch',
-      desc: 'Introduced offline demo storage mode, automated CSV/PDF report generation, and instant department budgeting.',
+      desc: 'Introduced Gen-Z 3D spatial UI, Light & Dark modes, offline demo mode, and privacy controls.',
+    },
+  ];
+
+  const values = [
+    {
+      icon: Heart,
+      bg: 'rgba(236, 72, 153, 0.15)',
+      color: '#f472b6',
+      title: 'People First',
+      desc: 'Behind every employee record is a real person. We build workflows that save time and reduce friction.',
+    },
+    {
+      icon: ShieldCheck,
+      bg: 'rgba(16, 185, 129, 0.15)',
+      color: '#34d399',
+      title: 'Privacy & Security',
+      desc: 'Strict role-based access, password hashing, data minimization, and clear audit logs at every step.',
+    },
+    {
+      icon: Zap,
+      bg: 'rgba(99, 102, 241, 0.15)',
+      color: '#818cf8',
+      title: 'Speed & Craftsmanship',
+      desc: 'Crisp typography, responsive 3D micro-interactions, and clean layouts with zero clutter.',
+    },
+    {
+      icon: Users,
+      bg: 'rgba(245, 158, 11, 0.15)',
+      color: '#fbbf24',
+      title: 'Radical Transparency',
+      desc: 'Clear audit histories, honest platform capabilities, and transparent privacy and cookie controls.',
     },
   ];
 
   return (
     <div className="landing-page">
       {/* 1. HERO SECTION */}
-      <section className="landing-hero" style={{ paddingBottom: '4rem' }}>
+      <section className="landing-hero" style={{ paddingBottom: '3.5rem' }}>
         <div className="landing-container">
-          <div className="landing-badge" id="about-badge">
-            <Sparkles size={16} color="#818cf8" />
-            <span>Our Mission & Vision</span>
-          </div>
+          <MotionReveal variant="pop">
+            <div className="landing-badge" id="about-badge">
+              <Sparkles size={15} aria-hidden="true" />
+              <span>Our Mission &amp; Vision</span>
+            </div>
 
-          <h1 className="landing-hero-title">
-            Empowering Modern Organizations to <span>Put People First</span>
-          </h1>
+            <h1 className="landing-hero-title">
+              Empowering Modern Organizations to <span>Put People First</span>
+            </h1>
 
-          <p className="landing-hero-subtitle">
-            We believe workforce operations shouldn't be trapped in bloated, painful legacy systems. EmployeeHub was built
-            from the ground up to bring speed, clarity, and security to modern enterprises.
-          </p>
+            <p className="landing-hero-subtitle">
+              Workforce operations shouldn&apos;t feel trapped in clunky legacy tools. EmployeeHub brings speed, clarity,
+              and tactile design to modern teams.
+            </p>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <Link to="/signup" className="btn btn-primary" style={{ padding: '0.75rem 1.5rem' }}>
-              <UserPlus size={16} />
-              <span>Join EmployeeHub</span>
-            </Link>
-            <Link
-              to="/contact"
-              className="btn btn-secondary"
-              style={{
-                backgroundColor: 'rgba(30, 41, 59, 0.7)',
-                color: '#ffffff',
-                borderColor: 'rgba(255, 255, 255, 0.15)',
-                padding: '0.75rem 1.5rem',
-              }}
-            >
-              <Mail size={16} color="#818cf8" />
-              <span>Contact Our Team</span>
-            </Link>
-          </div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+              <Link to="/signup" className="btn-3d-primary">
+                <UserPlus size={16} aria-hidden="true" />
+                <span>Join EmployeeHub</span>
+              </Link>
+              <Link to="/contact" className="btn-3d-secondary">
+                <Mail size={16} color="var(--ws-accent)" aria-hidden="true" />
+                <span>Contact Our Team</span>
+              </Link>
+            </div>
+          </MotionReveal>
         </div>
       </section>
 
-      {/* 2. MISSION & VISION SPLIT CARDS */}
+      {/* 2. MISSION & VISION 3D SPLIT CARDS */}
       <section className="landing-section" style={{ paddingTop: '1rem' }}>
         <div className="landing-container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
-            <div
-              style={{
-                background: 'rgba(30, 41, 59, 0.45)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '20px',
-                padding: '2.5rem',
-                position: 'relative',
-              }}
-            >
-              <div
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '12px',
-                  background: 'rgba(99, 102, 241, 0.15)',
-                  color: '#818cf8',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '1.25rem',
-                }}
-              >
-                <Award size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', marginBottom: '0.75rem' }}>
-                Our Mission
-              </h3>
-              <p style={{ color: '#94a3b8', lineHeight: '1.6', fontSize: '0.95rem' }}>
-                To eliminate administrative friction for People Ops and engineering teams by delivering a unified,
-                lightning-fast system for managing employee lifecycles, org departments, and compliance audits with total
-                confidence.
-              </p>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.75rem' }}>
+            <MotionReveal variant="pop">
+              <Tilt3DCard className="feature-card" style={{ padding: '2.35rem' }}>
+                <div className="feature-icon-wrapper" style={{ background: 'rgba(99, 102, 241, 0.16)', color: 'var(--ws-accent)' }}>
+                  <Award size={24} aria-hidden="true" />
+                </div>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--ws-text)', marginBottom: '0.75rem' }}>
+                  Our Mission
+                </h2>
+                <p style={{ color: 'var(--ws-text-muted)', lineHeight: '1.65', fontSize: '0.96rem' }}>
+                  Eliminate administrative friction for People Ops and engineering teams by delivering a fast, intuitive
+                  system for managing employee lifecycles, departments, and activity audits.
+                </p>
+              </Tilt3DCard>
+            </MotionReveal>
 
-            <div
-              style={{
-                background: 'rgba(30, 41, 59, 0.45)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '20px',
-                padding: '2.5rem',
-                position: 'relative',
-              }}
-            >
-              <div
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '12px',
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  color: '#34d399',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '1.25rem',
-                }}
-              >
-                <Globe size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', marginBottom: '0.75rem' }}>
-                Our Vision
-              </h3>
-              <p style={{ color: '#94a3b8', lineHeight: '1.6', fontSize: '0.95rem' }}>
-                A world where companies of all sizes can operate with radical transparency, where sensitive employee data
-                is effortlessly protected, and every team member has real-time clarity on organizational growth.
-              </p>
-            </div>
+            <MotionReveal variant="pop" delay={90}>
+              <Tilt3DCard className="feature-card" style={{ padding: '2.35rem' }}>
+                <div className="feature-icon-wrapper" style={{ background: 'rgba(16, 185, 129, 0.16)', color: '#10b981' }}>
+                  <Globe size={24} aria-hidden="true" />
+                </div>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--ws-text)', marginBottom: '0.75rem' }}>
+                  Our Vision
+                </h2>
+                <p style={{ color: 'var(--ws-text-muted)', lineHeight: '1.65', fontSize: '0.96rem' }}>
+                  A workspace where companies of all sizes operate with clarity, protect personal data responsibly, and
+                  give every team member an effortless experience.
+                </p>
+              </Tilt3DCard>
+            </MotionReveal>
           </div>
         </div>
       </section>
 
       {/* 3. CORE VALUES */}
-      <section className="landing-section" style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)' }}>
+      <section className="landing-section landing-section-alt">
         <div className="landing-container">
-          <div className="landing-section-header">
-            <div className="landing-section-badge">Principles</div>
-            <h2 className="landing-section-title">The Values That Guide Everything We Build</h2>
-            <p className="landing-section-desc">
-              From our code architecture to our user experience, these four core tenets define how we create products.
-            </p>
-          </div>
-
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon-wrapper" style={{ background: 'rgba(236, 72, 153, 0.15)', color: '#f472b6' }}>
-                <Heart size={24} />
-              </div>
-              <h3 className="feature-card-title">People First</h3>
-              <p className="feature-card-desc">
-                Behind every employee record is an actual person. We build workflows that save time, reduce stress, and
-                foster human connection across distributed teams.
+          <MotionReveal>
+            <div className="landing-section-header">
+              <div className="landing-section-badge">Principles</div>
+              <h2 className="landing-section-title">The Values That Guide Everything We Build</h2>
+              <p className="landing-section-desc">
+                From our backend architecture to our 3D motion UI, these core tenets define our product.
               </p>
             </div>
+          </MotionReveal>
 
-            <div className="feature-card">
-              <div className="feature-icon-wrapper" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399' }}>
-                <ShieldCheck size={24} />
-              </div>
-              <h3 className="feature-card-title">Uncompromising Security</h3>
-              <p className="feature-card-desc">
-                Data security is never an afterthought. We enforce strict role-based access, cryptographic hashing, and
-                immutable audit logs for every system mutation.
-              </p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon-wrapper" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8' }}>
-                <Zap size={24} />
-              </div>
-              <h3 className="feature-card-title">Speed & Craftsmanship</h3>
-              <p className="feature-card-desc">
-                Nobody likes waiting for spinners. We obsess over sub-100ms interactions, clean typography, responsive
-                layouts, and zero cognitive bloat.
-              </p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon-wrapper" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24' }}>
-                <Users size={24} />
-              </div>
-              <h3 className="feature-card-title">Radical Transparency</h3>
-              <p className="feature-card-desc">
-                Clear audit histories, transparent permission hierarchies, and honest communication. We champion clarity
-                at every layer of the product.
-              </p>
-            </div>
+          <div className="features-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
+            {values.map((v, idx) => {
+              const Icon = v.icon;
+              return (
+                <MotionReveal key={v.title} delay={idx * 70} variant="pop">
+                  <Tilt3DCard className="feature-card">
+                    <div className="feature-icon-wrapper" style={{ background: v.bg, color: v.color }}>
+                      <Icon size={24} aria-hidden="true" />
+                    </div>
+                    <h3 className="feature-card-title">{v.title}</h3>
+                    <p className="feature-card-desc">{v.desc}</p>
+                  </Tilt3DCard>
+                </MotionReveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 4. COMPANY JOURNEY TIMELINE */}
+      {/* 4. PRODUCT JOURNEY TIMELINE */}
       <section className="landing-section">
         <div className="landing-container">
-          <div className="landing-section-header">
-            <div className="landing-section-badge">Our Journey</div>
-            <h2 className="landing-section-title">Milestones Along the Way</h2>
-            <p className="landing-section-desc">
-              How a project born out of frustration with legacy HR tools grew into an enterprise-trusted platform.
-            </p>
-          </div>
+          <MotionReveal>
+            <div className="landing-section-header">
+              <div className="landing-section-badge">Our Journey</div>
+              <h2 className="landing-section-title">Milestones Along the Way</h2>
+              <p className="landing-section-desc">
+                How EmployeeHub evolved from a focused directory prototype into a full-stack workforce suite.
+              </p>
+            </div>
+          </MotionReveal>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
             {milestones.map((m, idx) => (
-              <div
-                key={idx}
-                style={{
-                  background: 'rgba(30, 41, 59, 0.4)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '16px',
-                  padding: '1.75rem',
-                  position: 'relative',
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: '1.75rem',
-                    fontWeight: 800,
-                    color: '#818cf8',
-                    marginBottom: '0.5rem',
-                    letterSpacing: '-0.02em',
-                  }}
-                >
-                  {m.year}
-                </div>
-                <h4 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff', marginBottom: '0.4rem' }}>
-                  {m.title}
-                </h4>
-                <p style={{ fontSize: '0.875rem', color: '#94a3b8', lineHeight: '1.6' }}>{m.desc}</p>
-              </div>
+              <MotionReveal key={m.year} delay={idx * 75} variant="up">
+                <Tilt3DCard className="step-card" style={{ padding: '1.85rem' }}>
+                  <div
+                    style={{
+                      fontSize: '1.85rem',
+                      fontWeight: 800,
+                      background: 'var(--ws-gradient-accent)',
+                      WebkitBackgroundClip: 'text',
+                      backgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      marginBottom: '0.5rem',
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    {m.year}
+                  </div>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--ws-text)', marginBottom: '0.4rem' }}>
+                    {m.title}
+                  </h3>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--ws-text-muted)', lineHeight: '1.6' }}>{m.desc}</p>
+                </Tilt3DCard>
+              </MotionReveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. LEADERSHIP TEAM */}
-      <section className="landing-section" style={{ backgroundColor: 'rgba(15, 23, 42, 0.6)' }}>
+      {/* 5. TEAM */}
+      <section className="landing-section landing-section-alt">
         <div className="landing-container">
-          <div className="landing-section-header">
-            <div className="landing-section-badge">Leadership Team</div>
-            <h2 className="landing-section-title">Engineered by Veterans in People & Software</h2>
-            <p className="landing-section-desc">
-              Meet the passionate team behind EmployeeHub’s architecture, design, and customer experience.
-            </p>
-          </div>
+          <MotionReveal>
+            <div className="landing-section-header">
+              <div className="landing-section-badge">Team</div>
+              <h2 className="landing-section-title">Built by Specialists in People &amp; Software</h2>
+              <p className="landing-section-desc">
+                Meet the team shaping EmployeeHub&apos;s architecture, design, and user experience.
+              </p>
+            </div>
+          </MotionReveal>
 
           <div className="team-grid">
             {leadership.map((member, idx) => (
-              <div key={idx} className="team-card">
-                <div className="team-avatar" style={{ background: member.bg }}>
-                  {member.initials}
-                </div>
-                <h3 className="team-name">{member.name}</h3>
-                <div className="team-title">{member.title}</div>
-                <p className="team-bio">{member.bio}</p>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', marginTop: '1rem' }}>
-                  <span style={{ color: '#94a3b8', cursor: 'pointer' }}>
-                    <Linkedin size={16} />
-                  </span>
-                  <span style={{ color: '#94a3b8', cursor: 'pointer' }}>
-                    <Twitter size={16} />
-                  </span>
-                </div>
-              </div>
+              <MotionReveal key={member.name} delay={idx * 75} variant="pop">
+                <Tilt3DCard className="team-card">
+                  <div className="team-avatar" style={{ background: member.bg }} aria-hidden="true">
+                    {member.initials}
+                  </div>
+                  <h3 className="team-name">{member.name}</h3>
+                  <div className="team-title">{member.title}</div>
+                  <p className="team-bio">{member.bio}</p>
+                </Tilt3DCard>
+              </MotionReveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* 6. CALL TO ACTION */}
-      <section className="landing-section" style={{ paddingBottom: '6rem' }}>
+      <section className="landing-section" style={{ paddingBottom: '5.5rem' }}>
         <div className="landing-container">
-          <div className="cta-banner-card">
-            <h2 className="cta-banner-title">Build a Better Workplace With Us</h2>
-            <p className="cta-banner-subtitle">
-              Ready to see how EmployeeHub can simplify employee management for your organization? Get started in under
-              two minutes.
-            </p>
+          <MotionReveal variant="pop">
+            <Tilt3DCard maxTilt={2.5} scale={1.005} className="cta-banner-card">
+              <h2 className="cta-banner-title">Build a Better Workplace With Us</h2>
+              <p className="cta-banner-subtitle">
+                Explore EmployeeHub in Demo Mode or create an account with zero hidden fees.
+              </p>
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-              <Link
-                to="/signup"
-                className="btn btn-secondary"
-                style={{
-                  backgroundColor: '#ffffff',
-                  color: '#4338ca',
-                  fontWeight: 700,
-                  padding: '0.85rem 1.85rem',
-                  fontSize: '1rem',
-                }}
-              >
-                <UserPlus size={18} />
-                <span>Start Free Trial</span>
-              </Link>
-              <Link
-                to="/contact"
-                className="btn btn-outline"
-                style={{
-                  color: '#ffffff',
-                  borderColor: 'rgba(255, 255, 255, 0.35)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  padding: '0.85rem 1.75rem',
-                  fontSize: '1rem',
-                }}
-              >
-                <Mail size={18} />
-                <span>Contact Sales & Support</span>
-              </Link>
-            </div>
-          </div>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+                <Link
+                  to="/signup"
+                  className="btn-3d-secondary"
+                  style={{ background: '#ffffff', color: '#3730a3', borderColor: '#ffffff' }}
+                >
+                  <UserPlus size={18} aria-hidden="true" />
+                  <span>Get Started Free</span>
+                </Link>
+                <Link
+                  to="/contact"
+                  className="btn-3d-secondary"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.14)',
+                    color: '#ffffff',
+                    borderColor: 'rgba(255, 255, 255, 0.35)',
+                  }}
+                >
+                  <Mail size={18} aria-hidden="true" />
+                  <span>Contact Support</span>
+                </Link>
+              </div>
+            </Tilt3DCard>
+          </MotionReveal>
         </div>
       </section>
     </div>

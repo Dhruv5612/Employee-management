@@ -48,5 +48,4 @@ const attendanceSchema = new mongoose.Schema(
 attendanceSchema.index({ date: 1, employeeId: 1 }, { unique: true });
 
 export const Attendance = mongoose.model('Attendance', attendanceSchema);
-export default Attendance;
 

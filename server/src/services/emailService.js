@@ -92,7 +92,13 @@ class EmailService {
     return null;
   }
 
+  getUnsubscribeUrl(to) {
+    const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    return `${clientUrl}/unsubscribe?email=${encodeURIComponent((to || '').trim().toLowerCase())}`;
+  }
+
   async sendOtpEmail({ to, name = 'User', otp, purpose = 'Sign In Approval' }) {
+    const unsubscribeUrl = this.getUnsubscribeUrl(to);
     const lowerPurpose = (purpose || '').toLowerCase();
     const isSignup =
       lowerPurpose.includes('signup') ||
@@ -143,7 +149,10 @@ class EmailService {
             </div>
           </div>
           <div class="footer">
-            &copy; ${new Date().getFullYear()} EmployeeHub Enterprise. All rights reserved.
+            &copy; ${new Date().getFullYear()} EmployeeHub Technologies. All rights reserved.
+            <div style="margin-top: 6px;">
+              <a href="${unsubscribeUrl}" style="color: #64748b; text-decoration: underline;">Unsubscribe from non-essential emails</a>
+            </div>
           </div>
         </div>
       </body>
@@ -160,13 +169,14 @@ class EmailService {
       to,
       subject: `Your ${purpose} Code: ${otp} - Employee Management`,
       html: htmlContent,
-      text: `Your ${purpose} code is ${otp}. Valid for 10 minutes.`,
+      text: `Your ${purpose} code is ${otp}. Valid for 10 minutes.\n\nUnsubscribe from non-essential emails: ${unsubscribeUrl}`,
+      unsubscribeUrl,
     });
 
     return { ...dispatch, otp };
   }
 
-  async dispatchEmail({ to, subject, html, text }) {
+  async dispatchEmail({ to, subject, html, text, unsubscribeUrl }) {
     const deliverability = await this.checkDeliverability(to);
     if (!deliverability.deliverable) {
       console.log(
@@ -188,12 +198,19 @@ class EmailService {
 
     try {
       const sender = (process.env.GMAIL_USER || process.env.EMAIL_USER || '').trim();
+      const headers = unsubscribeUrl
+        ? {
+            'List-Unsubscribe': `<${unsubscribeUrl}>`,
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+          }
+        : undefined;
       const info = await transporter.sendMail({
         from: `"Employee Management" <${sender}>`,
         to,
         subject,
         html,
         text,
+        headers,
       });
       console.log(`[EmailService] Real email successfully sent to ${to}: ${info.messageId}`);
       return { success: true, messageId: info.messageId, delivered: true, simulated: false };
@@ -210,6 +227,7 @@ class EmailService {
   }
 
   async sendPasswordResetEmail({ to, name = 'User', resetUrl, token }) {
+    const unsubscribeUrl = this.getUnsubscribeUrl(to);
     const htmlContent = `
       <!DOCTYPE html>
       <html>
@@ -258,7 +276,10 @@ class EmailService {
             </div>
           </div>
           <div class="footer">
-            &copy; ${new Date().getFullYear()} EmployeeHub Enterprise. All rights reserved.
+            &copy; ${new Date().getFullYear()} EmployeeHub Technologies. All rights reserved.
+            <div style="margin-top: 6px;">
+              <a href="${unsubscribeUrl}" style="color: #64748b; text-decoration: underline;">Unsubscribe from non-essential emails</a>
+            </div>
           </div>
         </div>
       </body>
@@ -275,7 +296,8 @@ class EmailService {
       to,
       subject: `Reset Your Password - Employee Management`,
       html: htmlContent,
-      text: `Reset your password by visiting this link: ${resetUrl}. Valid for 60 minutes.`,
+      text: `Reset your password by visiting this link: ${resetUrl}. Valid for 60 minutes.\n\nUnsubscribe from non-essential emails: ${unsubscribeUrl}`,
+      unsubscribeUrl,
     });
 
     return { ...dispatch, resetUrl, token };
@@ -283,5 +305,4 @@ class EmailService {
 }
 
 export const emailService = new EmailService();
-export default emailService;
 

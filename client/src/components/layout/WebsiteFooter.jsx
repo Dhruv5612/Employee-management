@@ -9,14 +9,12 @@ import {
   Shield,
   ArrowRight,
   Heart,
-  Github,
-  Twitter,
-  Linkedin,
 } from 'lucide-react';
 import { useToast } from '../../hooks/useToast.js';
 
 export default function WebsiteFooter() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterConsent, setNewsletterConsent] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const { success, error: toastError } = useToast();
 
@@ -26,12 +24,17 @@ export default function WebsiteFooter() {
       toastError('Please enter a valid work email address.');
       return;
     }
+    if (!newsletterConsent) {
+      toastError('Please check the consent box to subscribe to product updates.');
+      return;
+    }
     setIsSubscribing(true);
     setTimeout(() => {
       setIsSubscribing(false);
       setNewsletterEmail('');
-      success('Thank you for subscribing to EmployeeHub engineering updates!');
-    }, 600);
+      setNewsletterConsent(false);
+      success('Thank you for subscribing! You can unsubscribe at any time.');
+    }, 400);
   };
 
   return (
@@ -40,15 +43,15 @@ export default function WebsiteFooter() {
         <div className="website-footer-grid">
           {/* Col 1: Brand & Status */}
           <div className="website-footer-col">
-            <Link to="/" className="website-brand" style={{ marginBottom: '1.25rem' }}>
+            <Link to="/" className="website-brand" style={{ marginBottom: '1.15rem' }}>
               <div className="website-brand-logo">
-                <Sparkles size={20} />
+                <Sparkles size={20} aria-hidden="true" />
               </div>
               <span className="website-brand-text">EmployeeHub</span>
             </Link>
 
-            <p style={{ fontSize: '0.9rem', color: '#94a3b8', lineHeight: '1.6', marginBottom: '1.5rem', maxWidth: '340px' }}>
-              Next-generation enterprise workforce platform. Streamline employee directories, department hierarchies,
+            <p style={{ fontSize: '0.9rem', color: 'var(--ws-text-muted)', lineHeight: '1.65', marginBottom: '1.35rem', maxWidth: '340px' }}>
+              Next-generation workforce platform. Streamline employee directories, department hierarchies,
               role security, and real-time activity auditing in one intuitive suite.
             </p>
 
@@ -57,13 +60,13 @@ export default function WebsiteFooter() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                padding: '0.35rem 0.75rem',
+                padding: '0.38rem 0.85rem',
                 borderRadius: '9999px',
                 background: 'rgba(16, 185, 129, 0.12)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                color: '#34d399',
-                fontSize: '0.775rem',
-                fontWeight: 600,
+                border: '1px solid rgba(16, 185, 129, 0.3)',
+                color: '#10b981',
+                fontSize: '0.78rem',
+                fontWeight: 700,
               }}
             >
               <span
@@ -75,7 +78,7 @@ export default function WebsiteFooter() {
                   boxShadow: '0 0 8px #10b981',
                 }}
               />
-              All Systems Operational (99.98% Uptime)
+              Demo Storage &amp; Live API Ready
             </div>
           </div>
 
@@ -85,27 +88,27 @@ export default function WebsiteFooter() {
             <ul className="website-footer-links">
               <li>
                 <Link to="/" className="website-footer-link">
-                  <ArrowRight size={13} color="#6366f1" /> Home
+                  <ArrowRight size={13} color="var(--ws-accent)" aria-hidden="true" /> Home
                 </Link>
               </li>
               <li>
                 <Link to="/about" className="website-footer-link">
-                  <ArrowRight size={13} color="#6366f1" /> About Us
+                  <ArrowRight size={13} color="var(--ws-accent)" aria-hidden="true" /> About Us
                 </Link>
               </li>
               <li>
                 <Link to="/contact" className="website-footer-link">
-                  <ArrowRight size={13} color="#6366f1" /> Contact Us
+                  <ArrowRight size={13} color="var(--ws-accent)" aria-hidden="true" /> Contact Us
                 </Link>
               </li>
               <li>
                 <Link to="/signin" className="website-footer-link">
-                  <ArrowRight size={13} color="#6366f1" /> Sign In
+                  <ArrowRight size={13} color="var(--ws-accent)" aria-hidden="true" /> Sign In
                 </Link>
               </li>
               <li>
                 <Link to="/signup" className="website-footer-link">
-                  <ArrowRight size={13} color="#6366f1" /> Sign Up / Register
+                  <ArrowRight size={13} color="var(--ws-accent)" aria-hidden="true" /> Sign Up / Register
                 </Link>
               </li>
             </ul>
@@ -151,47 +154,61 @@ export default function WebsiteFooter() {
           {/* Col 4: Newsletter & Contact */}
           <div className="website-footer-col">
             <h4>Stay Connected</h4>
-            <p style={{ fontSize: '0.875rem', color: '#94a3b8', marginBottom: '1rem', lineHeight: '1.5' }}>
-              Subscribe to get product announcements, HR compliance tips, and feature updates.
+            <p style={{ fontSize: '0.875rem', color: 'var(--ws-text-muted)', marginBottom: '0.9rem', lineHeight: '1.55' }}>
+              Subscribe for product announcements and feature updates.
             </p>
 
-            <form onSubmit={handleSubscribe} style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem' }}>
-              <input
-                type="email"
-                placeholder="work.email@company.com"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                style={{
-                  flex: 1,
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  borderRadius: '8px',
-                  padding: '0.55rem 0.85rem',
-                  color: '#ffffff',
-                  fontSize: '0.85rem',
-                  outline: 'none',
-                }}
-              />
-              <button
-                type="submit"
-                disabled={isSubscribing}
-                className="btn btn-primary btn-sm"
-                style={{ padding: '0.55rem 0.85rem' }}
-                title="Subscribe"
-              >
-                <Send size={14} />
-              </button>
+            <form onSubmit={handleSubscribe} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '1.35rem' }}>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <label htmlFor="footer-newsletter-email" className="sr-only">
+                  Work email address for newsletter
+                </label>
+                <input
+                  id="footer-newsletter-email"
+                  type="email"
+                  placeholder="work.email@company.com"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  className="ws-input"
+                  style={{ flex: 1, padding: '0.55rem 0.85rem', fontSize: '0.85rem' }}
+                />
+                <button
+                  type="submit"
+                  disabled={isSubscribing}
+                  className="btn-3d-primary"
+                  style={{ padding: '0.55rem 0.9rem', borderRadius: '10px', boxShadow: '0 4px 0 #312e81' }}
+                  aria-label="Subscribe to newsletter"
+                  title="Subscribe"
+                >
+                  <Send size={14} aria-hidden="true" />
+                </button>
+              </div>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem', fontSize: '0.76rem', color: 'var(--ws-text-secondary)', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={newsletterConsent}
+                  onChange={(e) => setNewsletterConsent(e.target.checked)}
+                  style={{ marginTop: '2px', flexShrink: 0 }}
+                />
+                <span>
+                  I agree to receive product updates under the{' '}
+                  <Link to="/privacy-policy" style={{ color: 'var(--ws-accent)', textDecoration: 'underline' }}>
+                    Privacy Policy
+                  </Link>{' '}
+                  (unsubscribe anytime).
+                </span>
+              </label>
             </form>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.85rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#cbd5e1' }}>
-                <Mail size={14} color="#818cf8" /> support@employeehub.io
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--ws-text-secondary)' }}>
+                <Mail size={14} color="var(--ws-accent)" aria-hidden="true" /> support@employeehub.io
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#cbd5e1' }}>
-                <Phone size={14} color="#818cf8" /> +1 (800) 555-EMPL
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--ws-text-secondary)' }}>
+                <Phone size={14} color="var(--ws-accent)" aria-hidden="true" /> +1 (800) 555-0199
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#cbd5e1' }}>
-                <MapPin size={14} color="#818cf8" /> San Francisco, CA • Global Remote
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--ws-text-secondary)' }}>
+                <MapPin size={14} color="var(--ws-accent)" aria-hidden="true" /> 100 Market St, Suite 400, San Francisco, CA
               </div>
             </div>
           </div>
@@ -199,21 +216,46 @@ export default function WebsiteFooter() {
 
         {/* Bottom Bar */}
         <div className="website-footer-bottom">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            &copy; {new Date().getFullYear()} EmployeeHub Enterprise Inc. Built with{' '}
-            <Heart size={14} color="#ef4444" fill="#ef4444" /> for modern workforce management.
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--ws-text-secondary)' }}>
+            &copy; {new Date().getFullYear()} EmployeeHub Technologies. Built with{' '}
+            <Heart size={14} color="#ef4444" fill="#ef4444" aria-hidden="true" /> for modern workforce management.
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#94a3b8' }}>
-              <Shield size={14} color="#10b981" /> SOC-2 Type II Certified
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1.1rem' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--ws-text-secondary)' }}>
+              <Shield size={14} color="#10b981" aria-hidden="true" /> Role-Based Access &amp; Audit Logs
             </span>
-            <Link to="/about" style={{ color: '#94a3b8', textDecoration: 'none' }}>
-              Privacy & Security
+            <Link to="/privacy-policy" style={{ color: 'var(--ws-text-secondary)', textDecoration: 'none' }}>
+              Privacy Policy
             </Link>
-            <Link to="/contact" style={{ color: '#94a3b8', textDecoration: 'none' }}>
+            <Link to="/terms-of-service" style={{ color: 'var(--ws-text-secondary)', textDecoration: 'none' }}>
               Terms of Service
             </Link>
+            <Link to="/cookie-policy" style={{ color: 'var(--ws-text-secondary)', textDecoration: 'none' }}>
+              Cookie Policy
+            </Link>
+            <Link to="/refund-policy" style={{ color: 'var(--ws-text-secondary)', textDecoration: 'none' }}>
+              Refund Policy
+            </Link>
+            <Link to="/data-deletion" style={{ color: 'var(--ws-text-secondary)', textDecoration: 'none' }}>
+              Data Deletion
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('open-cookie-settings'))}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                color: 'var(--ws-accent)',
+                fontSize: 'inherit',
+                fontWeight: 600,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+              }}
+            >
+              Cookie Settings
+            </button>
           </div>
         </div>
       </div>

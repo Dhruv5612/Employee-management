@@ -3,7 +3,7 @@ import { Department } from '../models/Department.js';
 import mongoose from 'mongoose';
 
 export class ReportService {
-  static async getSummaryReport(query = {}) {
+  static buildEmployeeFilter(query = {}) {
     const filter = {};
 
     if (query.department && mongoose.Types.ObjectId.isValid(query.department)) {
@@ -19,6 +19,12 @@ export class ReportService {
       if (query.startDate) filter.joiningDate.$gte = new Date(query.startDate);
       if (query.endDate) filter.joiningDate.$lte = new Date(query.endDate);
     }
+
+    return filter;
+  }
+
+  static async getSummaryReport(query = {}) {
+    const filter = this.buildEmployeeFilter(query);
 
     const [totalEmployees, statusBreakdown, deptBreakdown] = await Promise.all([
       Employee.countDocuments(filter),
@@ -57,21 +63,7 @@ export class ReportService {
   }
 
   static async getExportData(query = {}) {
-    const filter = {};
-
-    if (query.department && mongoose.Types.ObjectId.isValid(query.department)) {
-      filter.department = new mongoose.Types.ObjectId(query.department);
-    }
-
-    if (query.status && ['Active', 'Inactive', 'On Leave'].includes(query.status)) {
-      filter.status = query.status;
-    }
-
-    if (query.startDate || query.endDate) {
-      filter.joiningDate = {};
-      if (query.startDate) filter.joiningDate.$gte = new Date(query.startDate);
-      if (query.endDate) filter.joiningDate.$lte = new Date(query.endDate);
-    }
+    const filter = this.buildEmployeeFilter(query);
 
     const employees = await Employee.find(filter)
       .populate('department', 'name code')
