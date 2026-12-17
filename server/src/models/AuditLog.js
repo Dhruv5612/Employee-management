@@ -15,11 +15,12 @@ const auditLogSchema = new mongoose.Schema(
     entityType: {
       type: String,
       required: true,
-      enum: ['Employee', 'Department', 'User', 'System'],
+      enum: ['Employee', 'Department', 'User', 'System', 'LeaveRequest', 'Payroll', 'Attendance', 'Announcement'],
     },
     entityId: {
       type: mongoose.Schema.Types.ObjectId,
-      required: true,
+      required: false,
+      default: null,
     },
     changes: {
       type: mongoose.Schema.Types.Mixed,

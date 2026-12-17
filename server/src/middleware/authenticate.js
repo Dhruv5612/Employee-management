@@ -3,9 +3,10 @@ import { ApiError } from '../utils/ApiError.js';
 import { User } from '../models/User.js';
 
 export function getJwtSecret() {
-  const secret = (process.env.JWT_ACCESS_SECRET || '').trim();
+  const secret = (process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || '').trim();
   if (!secret) {
     if (process.env.NODE_ENV === 'production') {
+      console.error('[Auth] Missing JWT_ACCESS_SECRET (or JWT_SECRET) in production environment variables.');
       throw new Error('JWT_ACCESS_SECRET environment variable must be configured in production');
     }
     return 'dev_only_jwt_secret_emp_mgmt_2026';
